@@ -41,8 +41,6 @@
 @keyframes kg-gear-draw { to { stroke-dashoffset: 0; } }
 
 /* the coloured cluster in the header */
-.kg-cogs { width: var(--size-cogs); height: var(--size-cogs); flex: none; overflow: visible; }
-.kg-cogs path { fill: none; stroke-width: var(--border-pencil); stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .kg-cog-1 path { stroke: var(--kg-cog-1); } .kg-cog-2 path { stroke: var(--kg-cog-2); } .kg-cog-3 path { stroke: var(--kg-cog-3); }
 
 /* my KG monogram, inked: one mask, the colour follows the theme (ink by day, cream at night) */
@@ -84,6 +82,15 @@ html[data-theme="light"] .kg-toggle .kg-icon-sun { display: none; }
 /* filter chips (e.g. /creations) */
 .kg-chip { display: inline-flex; align-items: center; min-height: var(--size-tap); padding: 0 --spacing(3.5); font-family: var(--font-hand); font-size: var(--text-hand-l); color: var(--kg-ink-2); border: 0; border-bottom: var(--border-pen) solid transparent; cursor: pointer; background: none; }
 .kg-chip:hover { color: var(--kg-ink); }
+.kg-chip { white-space: nowrap; flex: none; }
+.kg-chips { display: flex; align-items: center; gap: --spacing(1); overflow-x: auto; scrollbar-width: none; margin-inline: --spacing(-4); padding-inline: --spacing(4);
+  mask-image: linear-gradient(to right, transparent, black --spacing(4), black calc(100% - --spacing(8)), transparent); }
+.kg-chips::-webkit-scrollbar { display: none; }
+/* my name in the navbar: grows with the screen, so it never runs into the flag on a small phone */
+.kg-brand { font-family: var(--font-hand); font-weight: 700; color: var(--kg-ink); white-space: nowrap; font-size: clamp(var(--text-hand-s), 6.2vw, var(--text-3xl)); }
+/* the big e-mail address: grows with the screen, never cut off; on a narrow phone it breaks before the @ */
+.kg-email { font-family: var(--font-hand); font-weight: 700; font-size: clamp(var(--text-2xl), 8.5vw, var(--text-5xl)); line-height: 1.15; color: var(--kg-ink); text-decoration: underline; text-decoration-color: var(--kg-red); text-decoration-thickness: var(--border-pen); text-underline-offset: .2em; overflow-wrap: anywhere; min-width: 0; max-width: 100%; }
+@variant sm { .kg-chips { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; mask-image: none; gap: --spacing(2); } }
 .kg-chip[aria-pressed="true"] { color: var(--kg-ink); border-bottom-color: var(--kg-red); }
 
 /* text button in handwriting (e.g. "print it again") */
@@ -130,12 +137,19 @@ a.kg-sheet:hover::before, a.kg-sheet:focus-visible::before { clip-path: inset(0 
 a.kg-sheet:focus-visible { outline: none; }
 a.kg-sheet h2, a.kg-sheet h3 { transition: color 150ms ease-out; }
 a.kg-sheet:hover h2, a.kg-sheet:hover h3, a.kg-sheet:focus-visible h2, a.kg-sheet:focus-visible h3 { color: var(--kg-action); }
+a.kg-sheet .text-ink-2, a.kg-sheet .kg-field b { transition: color 150ms ease-out; }
+a.kg-sheet:hover .text-ink-2, a.kg-sheet:focus-visible .text-ink-2, a.kg-sheet:hover .kg-field b, a.kg-sheet:focus-visible .kg-field b { color: var(--kg-ink-strong); }
 
 /* polaroid */
 .kg-pola { background: var(--kg-paper); padding: --spacing(2) --spacing(2) 0; box-shadow: var(--shadow-pola); margin: 0; transition: transform 220ms ease-out, box-shadow 220ms ease-out; }
 .kg-pola:nth-child(odd) { transform: rotate(-1.5deg); } .kg-pola:nth-child(even) { transform: rotate(1.2deg); }
 .kg-pola figcaption { font-family: var(--font-hand); font-size: var(--text-hand-s); text-align: center; padding: --spacing(1) --spacing(1) --spacing(2); color: var(--kg-paper-ink); }
 .kg-pola .kg-note { color: var(--kg-paper-note); }
+@variant max-sm {
+  .kg-creations { grid-template-columns: 1fr; gap: --spacing(5); }
+  .kg-creations .kg-pola { display: grid; grid-template-columns: 2fr 3fr; align-items: center; gap: --spacing(3); padding: --spacing(2); }
+  .kg-creations .kg-pola figcaption { text-align: left; padding: 0; }
+}
 /* polaroids that open a photo: straighten and lift a bit */
 .kg-pola:has(img:not([data-no-zoom])):hover { transform: rotate(0deg) translateY(calc(var(--move-s) * -1)); box-shadow: var(--shadow-pola-lift); }
 
@@ -172,31 +186,116 @@ a.kg-sheet:hover h2, a.kg-sheet:hover h3, a.kg-sheet:focus-visible h2, a.kg-shee
 .kg-cue svg { width: --spacing(5); height: --spacing(8); animation: kg-nudge 1.6s ease-in-out infinite; }
 .kg-cue.is-gone { opacity: 0; translate: 0 var(--move-m); pointer-events: none; }
 @keyframes kg-nudge { 50% { transform: translateY(var(--move-m)); } }
-@variant lg { .kg-cue { bottom: --spacing(3); } }
+@variant lg { .kg-cue { bottom: --spacing(3); } .js .kg-cue { display: none; } }
 
-/* CV skills: a plain list per kind. A skill that projects use links to /projects?tool=...
-   and, on hover or focus, small polaroids of those projects slide out next to its name. */
-.kg-skills { columns: 2 --spacing(80); column-gap: --spacing(16); }
-.kg-skills > section { break-inside: avoid; margin-bottom: --spacing(10); }
-.kg-skills ul { list-style: none; margin: 0; padding: 0; }
-.kg-skill { position: relative; border-bottom: var(--border-pencil) dashed var(--kg-line); }
-.kg-skill > a, .kg-skill > span { display: flex; align-items: center; gap: --spacing(3); min-height: var(--size-tap); color: var(--kg-ink); text-decoration: none; }
-.kg-skill > span { color: var(--kg-muted); }
-.kg-skill > a:hover, .kg-skill > a:focus-visible { color: var(--kg-action); }
-.kg-skill-name { position: relative; }
-.kg-skill-n { margin-left: auto; font-family: var(--font-hand); font-size: var(--text-hand-s); color: var(--kg-muted); white-space: nowrap; }
-.kg-skill > a:hover .kg-skill-n, .kg-skill > a:focus-visible .kg-skill-n { color: var(--kg-action); }
-.kg-peek { display: none; position: absolute; left: calc(100% + --spacing(10)); top: 50%; z-index: 5; pointer-events: none; }
-.kg-peek i { display: block; flex: none; width: --spacing(28); padding: --spacing(1) --spacing(1) --spacing(3.5); margin-left: --spacing(-7); background: var(--kg-paper); box-shadow: var(--shadow-pola); opacity: 0; transform: translateY(-30%) scale(.7); transition: opacity 200ms ease-out, transform 350ms cubic-bezier(.3,1.5,.5,1); }
-.kg-peek i:first-child { margin-left: 0; }
-.kg-peek img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-.kg-skill > a:hover .kg-peek i, .kg-skill > a:focus-visible .kg-peek i { opacity: 1; }
-.kg-skill > a:hover .kg-peek i:nth-child(1), .kg-skill > a:focus-visible .kg-peek i:nth-child(1) { transform: translateY(-50%) rotate(-7deg); }
-.kg-skill > a:hover .kg-peek i:nth-child(2), .kg-skill > a:focus-visible .kg-peek i:nth-child(2) { transform: translateY(-56%) rotate(4deg); transition-delay: 40ms; }
-.kg-skill > a:hover .kg-peek i:nth-child(3), .kg-skill > a:focus-visible .kg-peek i:nth-child(3) { transform: translateY(-46%) rotate(-2deg); transition-delay: 80ms; }
-.kg-skill > a:hover .kg-peek i:nth-child(4), .kg-skill > a:focus-visible .kg-peek i:nth-child(4) { transform: translateY(-52%) rotate(8deg); transition-delay: 120ms; }
-/* only with a mouse and enough room: on a phone the tap simply opens the projects */
-@media (hover: hover) { @variant sm { .kg-peek { display: flex; } } }
+/* project page: photos left and sticky, the text on the right. Phone: one column. */
+.kg-case { display: grid; gap: --spacing(8); }
+@variant lg {
+  .kg-case { grid-template-columns: 7fr 5fr; column-gap: --spacing(12); row-gap: --spacing(6); }
+  .kg-case-head { grid-column: 2; grid-row: 1; }
+  .kg-case-photos { grid-column: 1; grid-row: 1 / span 2; position: sticky; top: --spacing(24); align-self: start; }
+  .kg-case-body { grid-column: 2; grid-row: 2; }
+}
+.kg-case-body { min-width: 0; }
+.kg-case-facts { display: grid; grid-template-columns: 1fr 1fr; gap: --spacing(5) --spacing(6); margin: --spacing(6) 0; padding: --spacing(5) 0; border-block: var(--border-pencil) dashed var(--kg-line); }
+.kg-case-facts .is-wide { grid-column: 1 / -1; }
+.kg-case-facts dt, .kg-case-label { font-family: var(--font-hand); font-size: var(--text-hand-m); font-weight: 700; color: var(--kg-muted); line-height: 1.1; }
+.kg-case-facts dd { margin-top: --spacing(1); font-size: var(--text-lg); color: var(--kg-ink); line-height: 1.45; }
+.kg-case-label { margin: --spacing(6) 0 --spacing(2.5); }
+.kg-case-folder { display: flex; align-items: center; gap: --spacing(3); margin-top: --spacing(6); padding: --spacing(3) --spacing(4); border: var(--border-pen) solid var(--kg-ink); border-radius: var(--radius-pen); background: var(--kg-surface); color: var(--kg-ink); text-decoration: none; }
+.kg-case-folder svg { flex: none; width: --spacing(9); height: --spacing(9); color: var(--kg-ink); }
+.kg-case-folder b { font-family: var(--font-hand); font-size: var(--text-hand-xl); line-height: 1.1; }
+.kg-case-folder:hover b, .kg-case-folder:focus-visible b { color: var(--kg-action); }
+
+/* CV skills: one machine (js/skills.js). A gear train to pick from, its sheet beside it,
+   "How I work" on a belt the gears drive, "Basics at school" as loose spare gears. */
+.kg-skillgears { display: grid; gap: --spacing(8); }
+.kg-skillgears-train svg { display: block; width: 100%; height: auto; overflow: visible; }
+.kg-skillgears:not(.is-js) .kg-skillgears-train { display: none; }
+.kg-skillgears:not(.is-js) .kg-skillgears-sheet section + section { margin-top: --spacing(10); }
+.kg-skillgears-sheet { padding: --spacing(6); }
+@variant lg { .kg-skillgears.is-js { grid-template-columns: 7fr 6fr; align-items: start; } .kg-skillgears.is-js .kg-skillgears-sheet { position: sticky; top: --spacing(24); } }
+.kg-sg-body { fill: var(--kg-page); stroke: var(--kg-ink); stroke-width: var(--border-pencil); stroke-linejoin: round; transition: fill 200ms ease-out; }
+.kg-sg-hole { fill: none; stroke: var(--kg-ink); stroke-width: var(--border-hair); }
+.kg-sg-pick { cursor: pointer; outline: none; }
+.kg-sg-pick text { font-family: var(--font-hand); font-weight: 700; fill: var(--kg-ink); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.kg-sg-pick:hover .kg-sg-body, .kg-sg-pick:focus-visible .kg-sg-body { stroke: var(--kg-action); stroke-width: var(--border-pen); }
+.kg-sg-pick.is-on .kg-sg-body { fill: var(--kg-gear-on); stroke-width: var(--border-pen); }
+.kg-sg-pick:focus-visible .kg-sg-hole { stroke: var(--kg-action); stroke-width: var(--border-pen); }
+
+/* tools in the text: words underlined in pencil, a link to their projects */
+.kg-toolwords { display: flex; flex-wrap: wrap; gap: 0 --spacing(1); line-height: 2; }
+/* the dot sits after a word, so a new line never starts with one */
+.kg-toolwords > :not(:last-child)::after { content: "·"; margin-left: --spacing(1); color: var(--kg-muted); display: inline-block; text-decoration: none; }
+.kg-tool { color: var(--kg-ink); text-decoration: underline wavy var(--kg-muted); text-decoration-thickness: var(--border-hair); text-underline-offset: --spacing(1); }
+a.kg-tool:hover, a.kg-tool:focus-visible { color: var(--kg-action); text-decoration-color: currentColor; }
+.kg-tool.is-school { color: var(--kg-muted); text-decoration: none; }
+.kg-tool.is-plain { color: var(--kg-ink-2); text-decoration: none; }
+.kg-skill-polas { display: flex; flex-wrap: wrap; gap: --spacing(4); margin-top: --spacing(5); }
+.kg-skill-polas a { width: --spacing(32); padding: --spacing(1.5) --spacing(1.5) --spacing(5); background: var(--kg-paper); box-shadow: var(--shadow-pola); color: var(--kg-paper-ink); font-family: var(--font-hand); font-size: var(--text-hand-xs); line-height: 1.1; text-align: center; text-decoration: none; }
+.kg-skill-polas a:nth-child(odd) { rotate: -2.5deg; } .kg-skill-polas a:nth-child(even) { rotate: 2deg; }
+.kg-skill-polas a:hover, .kg-skill-polas a:focus-visible { color: var(--kg-action); text-decoration: underline; }
+.kg-skill-polas img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; margin-bottom: --spacing(1.5); }
+
+/* How I work: a conveyor belt between two pulleys (tap one and it turns) */
+.kg-belt-wrap { margin-top: --spacing(16); scroll-margin-top: --spacing(24); }
+.kg-belt { display: grid; grid-template-columns: auto 1fr auto; align-items: center; }
+.kg-pulley { position: relative; z-index: 1; display: grid; place-items: center; width: --spacing(15); height: --spacing(15); padding: 0; border: 0; background: none; border-radius: 50%; }
+.kg-pulley svg { width: 100%; height: 100%; overflow: visible; }
+.kg-pulley:hover .kg-sg-body, .kg-pulley:focus-visible .kg-sg-body { stroke: var(--kg-action); }
+.kg-belt-track { overflow: hidden; margin-inline: --spacing(-6); padding: --spacing(2) 0; border-block: var(--border-pen) solid var(--kg-ink);
+  background: repeating-linear-gradient(90deg, transparent 0 --spacing(5.5), var(--kg-belt-rib) --spacing(5.5) --spacing(6)); }
+.kg-belt-items { display: flex; gap: --spacing(3); width: max-content; padding-inline: --spacing(8); will-change: transform; }
+.kg-belt-box { flex: none; display: inline-flex; align-items: center; min-height: --spacing(10); padding: 0 --spacing(3.5); background: var(--kg-paper); color: var(--kg-paper-ink); border: var(--border-pencil) solid var(--kg-ink); border-radius: var(--radius-xs); font-weight: 600; font-size: var(--text-sm); text-decoration: none; box-shadow: 0 var(--border-pen) 0 var(--kg-shade-strong); }
+a.kg-belt-box:hover, a.kg-belt-box:focus-visible { background: var(--kg-marker); }
+.kg-belt-box.is-school { border-style: dashed; color: var(--kg-muted); font-weight: 500; box-shadow: none; }
+
+/* the motor is running: the pulleys get the marker colour */
+.kg-belt.is-running .kg-pulley .kg-sg-body { fill: var(--kg-gear-on); }
+
+/* Basics at school: tabs like on the home page, with one panel below */
+.kg-school { margin-top: --spacing(12); }
+.kg-school-tabs { display: none; }
+.kg-school.is-js .kg-school-tabs { display: flex; gap: --spacing(1.5); overflow-x: auto; overflow-y: hidden; padding-top: --spacing(1.5); margin-bottom: calc(var(--border-hair) * -1); scrollbar-width: none; }
+.kg-school-tabs button { flex: none; min-height: var(--size-tap); padding: --spacing(1) --spacing(4) 0; font-family: var(--font-hand); font-size: var(--text-hand-m); font-weight: 700; color: var(--kg-ink-2); background: var(--kg-surface); border: var(--border-hair) solid var(--kg-line); border-bottom: 0; border-radius: var(--radius-tab); translate: 0 --spacing(1); }
+.kg-school-tabs button:hover { color: var(--kg-action); }
+.kg-school-tabs button[aria-selected="true"] { translate: 0 0; color: var(--kg-ink); background: var(--kg-marker); }
+.kg-school-panel { display: grid; gap: --spacing(4) --spacing(6); padding: --spacing(5) --spacing(6); background: var(--kg-surface); border: var(--border-hair) solid var(--kg-line); }
+.kg-school.is-js .kg-school-panel { grid-template-columns: auto 1fr; align-items: center; min-height: --spacing(36); }
+.kg-school-panel svg { display: none; }
+.kg-school.is-js .kg-school-panel svg { display: block; grid-row: 1; width: --spacing(20); height: --spacing(20); overflow: visible; }
+.kg-sg-school .kg-sg-body { fill: var(--kg-gear-on); }
+.kg-school-panel [role="tabpanel"] { outline: none; }
+/* without JS every panel shows with its name; with tabs the name is on the tab */
+.kg-school-name { font-family: var(--font-hand); font-size: var(--text-hand-l); font-weight: 700; color: var(--kg-ink); }
+.kg-school.is-js .kg-school-name { display: none; }
+.kg-school-panel ul { list-style: none; margin: 0; padding: 0; color: var(--kg-ink); }
+.kg-school-panel li { position: relative; padding-left: --spacing(5); margin-top: --spacing(1); }
+.kg-school-panel li::before { content: "✓"; position: absolute; left: 0; color: var(--kg-red); font-weight: 700; }
+@variant max-sm { .kg-school.is-js .kg-school-panel { grid-template-columns: 1fr; } .kg-school.is-js .kg-school-panel svg { grid-row: auto; width: --spacing(12); height: --spacing(12); } }
+
+/* the side panel: from the right on a laptop, from below on a phone */
+.kg-no-scroll { overflow: hidden; }
+.kg-drawer-back { position: fixed; inset: 0; z-index: 80; background: var(--kg-overlay); opacity: 0; transition: opacity 200ms ease-out; }
+.kg-drawer { position: fixed; z-index: 81; left: 0; right: 0; bottom: 0; max-height: 80vh; overflow-y: auto; padding: --spacing(6) --spacing(5) --spacing(8); background: var(--kg-page); color: var(--kg-ink); border-radius: var(--radius-2xl) var(--radius-2xl) 0 0; box-shadow: var(--shadow-sticky); transform: translateY(105%); transition: transform 300ms cubic-bezier(.2,.8,.2,1); outline: none; }
+@variant md { .kg-drawer { left: auto; top: 0; width: min(100%, --spacing(112)); max-height: none; padding: --spacing(8); border-radius: 0; transform: translateX(105%); } }
+.kg-drawer.is-open { transform: none; } .kg-drawer-back.is-open { opacity: 1; }
+.kg-drawer-close { position: absolute; top: --spacing(4); right: --spacing(4); width: var(--size-tap); height: var(--size-tap); display: grid; place-items: center; border: var(--border-pen) solid var(--kg-ink); border-radius: 50%; background: var(--kg-surface); color: var(--kg-ink); }
+.kg-drawer-p { display: grid; grid-template-columns: --spacing(24) 1fr; gap: --spacing(4); align-items: center; padding: --spacing(3) 0; border-bottom: var(--border-pencil) dashed var(--kg-line); color: var(--kg-ink); text-decoration: none; }
+.kg-drawer-p img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--kg-paper); padding: --spacing(0.5); box-shadow: var(--shadow-pola); }
+.kg-drawer-p small { display: block; margin-top: --spacing(0.5); color: var(--kg-ink-2); font-size: var(--text-sm); line-height: 1.4; }
+.kg-drawer-p:hover b, .kg-drawer-p:focus-visible b { color: var(--kg-action); }
+
+/* /projects?tool= and ?stack=: the tool on top, its project(s) large, the rest small below */
+.kg-focus-head { display: grid; gap: --spacing(4); padding: --spacing(6); margin-bottom: --spacing(12); }
+@variant md { .kg-focus-head { grid-template-columns: 1fr auto; align-items: end; } }
+.kg-focus-card { display: grid; gap: --spacing(5); padding: --spacing(4); }
+@variant md { .kg-focus-card { grid-template-columns: 2fr 3fr; align-items: center; padding: --spacing(5); } }
+.kg-focus-card mark { background: var(--kg-marker); color: var(--kg-ink); padding: 0 --spacing(1); border-radius: var(--radius-xs); }
+.kg-others { display: grid; gap: --spacing(4); grid-template-columns: repeat(auto-fill, minmax(--spacing(36), 1fr)); }
+.kg-others a { display: block; color: var(--kg-ink-2); text-decoration: none; opacity: .8; transition: opacity 150ms ease-out; }
+.kg-others a:hover, .kg-others a:focus-visible { opacity: 1; color: var(--kg-ink); }
+.kg-others img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: var(--kg-paper); padding: --spacing(1); box-shadow: var(--shadow-pola); margin-bottom: --spacing(2); }
 
 /* empty state: a dashed frame with a pencil note ("nothing here yet") */
 .kg-empty { display: grid; place-items: center; gap: --spacing(3); padding: --spacing(8) --spacing(4); text-align: center; border: var(--border-pen) dashed var(--kg-line); color: var(--kg-muted); }
@@ -332,15 +431,16 @@ a.kg-sheet:hover h2, a.kg-sheet:hover h3, a.kg-sheet:focus-visible h2, a.kg-shee
    /hobbies
    ============================================= */
 /* a pile of polaroids. Three in view (data-pos 0..2), the rest wait underneath */
-.kg-pile { display: grid; place-items: center; padding: --spacing(6) 0 --spacing(3); }
-.kg-pile .kg-pola { grid-area: 1 / 1; width: min(var(--size-pola-pile), 42%); padding-bottom: --spacing(7); transition: transform 450ms cubic-bezier(.2,.8,.2,1), opacity 300ms ease-out, box-shadow 220ms ease-out; }
-.kg-pile .kg-pola[data-pos="0"] { transform: translateX(-62%) rotate(-6deg); z-index: 2; }
-.kg-pile .kg-pola[data-pos="1"] { transform: translateY(--spacing(-3.5)) rotate(3deg); z-index: 3; }
-.kg-pile .kg-pola[data-pos="2"] { transform: translateX(62%) translateY(--spacing(2.5)) rotate(-2deg); z-index: 1; }
-.kg-pile .kg-pola:not([data-pos="0"]):not([data-pos="1"]):not([data-pos="2"]) { transform: translateY(--spacing(1.5)) rotate(1deg) scale(.94); opacity: 0; pointer-events: none; z-index: 0; }
-.kg-pile .kg-pola[data-pos="0"]:hover { transform: translateX(-62%) translateY(calc(var(--move-m) * -1)) rotate(0deg) scale(1.04); z-index: 4; }
-.kg-pile .kg-pola[data-pos="1"]:hover { transform: translateY(--spacing(-5.5)) rotate(0deg) scale(1.04); z-index: 4; }
-.kg-pile .kg-pola[data-pos="2"]:hover { transform: translateX(62%) translateY(--spacing(0.5)) rotate(0deg) scale(1.04); z-index: 4; }
+/* a looping row of polaroids (hobbies · Wolf): the next photo always peeks in from the side */
+.kg-loop { display: flex; gap: --spacing(6); overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; padding: --spacing(5) 0 --spacing(7); cursor: grab; touch-action: pan-x pan-y;
+  mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent); }
+.kg-loop::-webkit-scrollbar { display: none; }
+.kg-loop.is-dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+.kg-loop > .kg-pola { flex: 0 0 68%; scroll-snap-align: center; padding-bottom: --spacing(7); }
+@variant sm { .kg-loop > .kg-pola { flex-basis: 40%; } }
+.kg-loop img[data-zoomable] { cursor: inherit; }
+.kg-loop .kg-pola:hover { transform: rotate(0deg) translateY(calc(var(--move-s) * -1)); box-shadow: var(--shadow-pola-lift); }
+.kg-loop:focus-visible { outline: var(--border-pen) solid var(--kg-action); outline-offset: --spacing(1); }
 
 /* a short video loop, framed like a print, with a round play/pause button */
 .kg-clip { position: relative; }
@@ -500,11 +600,11 @@ html:has([data-egg="725"]) * { font-family: "Comic Sans MS", "Comic Sans", cursi
 @media (prefers-reduced-motion: reduce) {
   .kg-layer, .kg-btn, .kg-tab, .kg-callout, #global-lightbox, .kg-cue { transition: none; }
   .kg-cue svg { animation: none; }
-  .kg-peek i { transition: opacity 200ms ease-out; }
+  .kg-drawer, .kg-drawer-back { transition: none; }
   .kg-gear path { animation: none; stroke-dashoffset: 0; }
   .kg-btn:hover, .kg-tab:hover { transform: none; }
   a.kg-sheet::before, .kg-pola, .kg-jump, .kg-btn::before, .kg-btn::after, .kg-jump::before, .kg-jump::after { transition: none; }
-  a.kg-sheet:hover, .kg-pola:hover, .kg-jump:hover, .kg-pile .kg-pola:hover { transform: none !important; }
+  a.kg-sheet:hover, .kg-pola:hover, .kg-jump:hover { transform: none !important; }
   .kg-pop { animation: none; opacity: 0; }
   .js .kg-draw img { opacity: 1; animation: none !important; -webkit-mask-image: none !important; mask-image: none !important; }
   .kg-draw::after { clip-path: none; animation: none !important; }

@@ -158,20 +158,15 @@ require 'includes/navigation.php';
                         <h2 class="kg-h text-ink mb-4"><?= e(__($h['title'])) ?></h2>
                         <p class="text-ink-2 leading-relaxed max-w-prose"><?= e(__($h['text'])) ?></p>
                     </div>
-                    <div class="lg:col-span-8">
-                        <div class="kg-pile" data-gallery data-pile>
-                            <?php foreach ($photos as $k => $p): ?>
-                                <figure class="kg-pola" data-pos="<?= $k ?>">
-                                    <img src="<?= e($p['src']) ?>" alt="<?= e($p['alt']) ?>" class="w-full aspect-square object-cover" loading="lazy">
+                    <div class="lg:col-span-8 min-w-0">
+                        <!-- a looping row of polaroids: swipe or drag, the next one always peeks in -->
+                        <div class="kg-loop" data-gallery data-loop role="region" tabindex="0" aria-label="<?= e(sprintf(__('%d photos'), count($photos)) . ': ' . __($h['title'])) ?>">
+                            <?php foreach ($photos as $p): ?>
+                                <figure class="kg-pola">
+                                    <img src="<?= e($p['src']) ?>" alt="<?= e($p['alt']) ?>" class="w-full aspect-square object-cover" loading="lazy" draggable="false">
                                 </figure>
                             <?php endforeach; ?>
                         </div>
-                        <?php if (count($photos) > 3): ?>
-                            <p class="text-center mt-4">
-                                <button type="button" class="kg-btn" data-pile-next>↻ <?= e(__('next photo')) ?></button>
-                                <span class="kg-note text-muted ml-2"><?= e(sprintf(__('%d photos'), count($photos))) ?></span>
-                            </p>
-                        <?php endif; ?>
                     </div>
                 </section>
             <?php endif; ?>
@@ -201,16 +196,6 @@ require 'includes/navigation.php';
         video.addEventListener('pause', show);
         btn.addEventListener('click', () => { userPaused = !video.paused; if (!userPaused) inView = true; update(); });
         new IntersectionObserver(([e]) => { inView = e.isIntersecting; update(); }, { threshold: 0.5 }).observe(video);
-    });
-
-    // the polaroid pile: three in view, the button moves the front one to the back
-    document.querySelectorAll('[data-pile]').forEach((pile) => {
-        const btn = pile.parentElement.querySelector('[data-pile-next]');
-        if (!btn) return;
-        const cards = [...pile.children];
-        btn.addEventListener('click', () => {
-            cards.forEach((c) => (c.dataset.pos = (Number(c.dataset.pos) + cards.length - 1) % cards.length));
-        });
     });
 </script>
 

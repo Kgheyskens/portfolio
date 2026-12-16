@@ -63,17 +63,17 @@ $mark = fn($text) => preg_replace('/\[([^\]]+)\]/u', '<span class="kg-mark">$1</
 <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
     <h2 class="kg-h text-ink mb-12"><?= e(__('two_places_title')) ?></h2>
     <div class="grid gap-12 md:grid-cols-2">
-        <a href="/projects" class="kg-tab kg-tilt-l" data-tab="<?= e(__('Projects')) ?>">
+        <a href="/projects" class="kg-tab kg-tilt-l min-w-0" data-tab="<?= e(__('Projects')) ?>">
             <p class="text-xl font-semibold mb-2"><?= e(__('door_projects_title')) ?></p>
             <p class="text-ink-2 mb-4 max-w-prose"><?= e(__('door_projects_text')) ?></p>
             <p class="kg-note"><?= e(sprintf(__('door_projects_count'), count($projects))) ?> →</p>
         </a>
-        <a href="/creations" class="kg-tab kg-tilt-r" data-tab="<?= e(__('Creations')) ?>" style="--kg-tab-bg: color-mix(in srgb, var(--kg-red) 25%, transparent)">
+        <a href="/creations" class="kg-tab kg-tilt-r min-w-0" data-tab="<?= e(__('Creations')) ?>" style="--kg-tab-bg: color-mix(in srgb, var(--kg-red) 25%, transparent)">
             <p class="text-xl font-semibold mb-2"><?= e(__('door_creations_title')) ?></p>
             <p class="text-ink-2 mb-4 max-w-prose"><?= e(__('door_creations_text')) ?></p>
-            <div class="flex gap-3 mb-4" aria-hidden="true">
+            <div class="flex gap-2 xs:gap-3 mb-4 overflow-hidden" aria-hidden="true">
                 <?php foreach ($creationPeek as $c): ?>
-                    <img src="<?= e($c['image']) ?>" alt="" class="w-16 h-16 object-cover bg-paper p-1 shadow" loading="lazy" data-no-zoom>
+                    <img src="<?= e($c['image']) ?>" alt="" class="w-16 h-16 min-w-0 flex-1 max-w-16 object-cover bg-paper p-1 shadow" loading="lazy" data-no-zoom>
                 <?php endforeach; ?>
             </div>
             <p class="kg-note"><?= e(sprintf(__('door_creations_count'), count($creations))) ?> →</p>
@@ -120,13 +120,13 @@ $mark = fn($text) => preg_replace('/\[([^\]]+)\]/u', '<span class="kg-mark">$1</
     <h2 class="kg-h text-ink mb-4"><u><?= e(__('Drop me a line')) ?></u></h2>
     <p class="text-ink-2 mb-6 max-w-prose"><?= e(__('contact_intro')) ?></p>
     <div class="flex flex-wrap items-center gap-4 mb-8">
-        <a href="mailto:<?= e($email) ?>" class="font-hand text-4xl sm:text-5xl font-bold text-ink underline decoration-red decoration-2 underline-offset-8 break-all"><?= e($email) ?></a>
+        <a href="mailto:<?= e($email) ?>" class="kg-email"><?= str_replace('@', '<wbr>@', e($email)) ?></a>
         <button type="button" id="copy-email" data-email="<?= e($email) ?>" class="kg-btn"><?= e(__('Copy')) ?></button>
         <span class="kg-note" id="copy-status" aria-live="polite"></span>
     </div>
     <div class="flex flex-wrap gap-3">
-        <a href="https://www.linkedin.com/in/kayngheyskens" target="_blank" rel="noopener noreferrer" class="kg-btn">LinkedIn</a>
-        <a href="https://github.com/Kgheyskens" target="_blank" rel="noopener noreferrer" class="kg-btn">GitHub</a>
+        <a href="https://www.linkedin.com/in/kayngheyskens" target="_blank" rel="noopener noreferrer" class="kg-btn"><?= social_icon('linkedin') ?>LinkedIn</a>
+        <a href="https://github.com/Kgheyskens" target="_blank" rel="noopener noreferrer" class="kg-btn"><?= social_icon('github') ?>GitHub</a>
         <a href="/cv" class="kg-btn"><?= e(__('My CV')) ?></a>
     </div>
 </section>

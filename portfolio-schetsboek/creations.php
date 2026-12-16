@@ -18,7 +18,7 @@ require 'includes/navigation.php';
     <h1 class="kg-h text-ink mb-4"><u><?= e(__('Off the screen')) ?></u></h1>
     <p class="text-ink-2 max-w-prose mb-8"><?= e(__('creations_intro')) ?></p>
 
-    <div class="flex flex-wrap items-center gap-2 mb-12" data-filter-group="#creation-list" role="group" aria-label="<?= e(__('Filter')) ?>">
+    <div class="kg-chips mb-12" data-filter-group="#creation-list" role="group" aria-label="<?= e(__('Filter')) ?>">
         <button type="button" class="kg-chip" data-filter="all" aria-pressed="true"><?= e(__('All')) ?> <span class="text-base text-muted ml-1"><?= count($creations) ?></span></button>
         <?php foreach ($cats as $key => $label): ?>
             <button type="button" class="kg-chip" data-filter="<?= e($key) ?>" aria-pressed="false"><?= e($label) ?> <span class="text-base text-muted ml-1"><?= (int) ($counts[$key] ?? 0) ?></span></button>
@@ -26,7 +26,7 @@ require 'includes/navigation.php';
         <span class="sr-only" aria-live="polite" data-filter-status data-template="<?= e(__('{n} creations shown')) ?>"></span>
     </div>
 
-    <div class="grid gap-8 grid-cols-2 md:grid-cols-3 lg:grid-cols-4" id="creation-list">
+    <div class="kg-creations grid gap-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4" id="creation-list">
         <?php foreach ($creations as $c):
             $hasImage = !empty($c['image']) && is_file(__DIR__ . '/' . ltrim($c['image'], '/'));
             $name = __($c['name']);

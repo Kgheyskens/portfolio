@@ -125,7 +125,7 @@ Voeg geen libraries, frameworks of fonts toe zonder dat eerst te vragen.
 - Geen kaart in een kaart: geen sectiepaneel met kaarten erin.
 - Geen icoon voor elke titel als versiering. Een icoon komt er alleen als het iets uitlegt.
 - Geen emoji als icoon. De enige uitzondering is de 🥚-link in de footer: die is een bewuste easter egg.
-- Maximaal één decoratieve laag per pagina: het schetsboekpapier met daaronder zacht het bladerenpatroon uit mijn huisstijl. Geen sterren, geen Matrix-regen, geen glass-effect, geen glow.
+- Maximaal één decoratieve laag per pagina: het schetsboekpapier met daarop de tandwielen in strakke lijnen (die van mijn cv). Geen sterren, geen Matrix-regen, geen glass-effect, geen glow.
 - Eén kenmerkende animatie voor de hele site: de auto die zich print in de hero, en in dezelfde geest beelden die zichzelf in potlood tekenen. De rest blijft rustig (korte fades, ≤ 200 ms). Geen draaiende randen, geen tilt, geen flitsende effecten.
 - Hoeken: de handgetekende tokens `--radius-pen`, `--radius-pen-alt`, `--radius-sketch`, `--radius-frame`, `--radius-tab`, `--radius-portrait`. Daarnaast enkel Tailwinds `rounded-lg` voor kleine knoppen en `rounded-full` voor ronde knoppen. Schaduwen: alleen de `--shadow-*`-tokens.
 - Geen "AI-look": geen rijen met mono-statusregels, geen keycaps, geen HMI-kader rond de hero.
@@ -233,6 +233,10 @@ grep -rnE "#[0-9a-fA-F]{3,8}\b|[0-9.]+(px|rem)\b" --include=*.php --include=*.cs
 | `red` | `#b7362c` | `#e8a196` | spaarzaam: jaartallen, actieve navigatie |
 | `paper` | `#ffffff` | `#f0e6d2` | fotopapier van een polaroid |
 | `marker`, `tape`, `sticky` | geel | geel | tape, tabs en sticky notes, nooit achter tekst |
+| `ink-strong` | `#000000` | `#ffffff` | tekst van een projectkaart bij hover |
+| `gear-on` | geel, 55 % | geel, 35 % | het gekozen tandwiel, de lopende band |
+| `belt-rib` | inkt 14 % | crème 12 % | de ribbels van de transportband |
+| `rust-*`, `steel-*` | | | het tandwiel op de tijdlijn: verroest bovenaan, nieuw onderaan |
 
 Alle tekstkleuren halen 4,5 : 1 op `page` en `surface`, in beide thema's (gemeten met axe-core).
 
@@ -260,6 +264,16 @@ Alle tekstkleuren halen 4,5 : 1 op `page` en `surface`, in beide thema's (gemete
 | `.kg-note`, `.kg-h` | handschrift: notitie, titel | lopende tekst |
 | `.kg-draw` (`sketch_img()`) | een projectbeeld dat zichzelf tekent | foto's in een raster van 30 |
 | `photo_carousel()` | meerdere foto's naast elkaar, swipen + pijlen | één foto |
+| `.kg-loop` (`data-loop`) | een carrousel die rond blijft gaan, de volgende foto piept ernaast (Wolf) | foto's met een vaste volgorde of een teller |
+| `.kg-chips` | een rij filterchips: één swipebare rij op de gsm, vanaf sm in meerdere rijen | |
+| `.kg-tool`, `.kg-toolwords` (`tool_word()` in `includes/stacks.php`) | een tool als onderstreept woord: een link naar `/projects?tool=…` als een project hem gebruikt | markeerstift of gekleurde labels |
+| `.kg-case`, `.kg-case-facts`, `.kg-case-folder` | de projectpagina: foto's links, tekst rechts, de link naar de vaardigheid op het cv | |
+| `.kg-focus-head`, `.kg-focus-card`, `.kg-others` | `/projects?tool=` en `?stack=`, met een knop terug als `&from=` meekomt | |
+| `.kg-skillgears` (`data-skillgears`) | de vaardigheden op het cv: de tandwieltrein en het blad ernaast | ergens anders, het is één machine |
+| `.kg-belt` (`data-belt`) | "How I work": de transportband, de tandwielen aan de zijkant zijn een aan/uit-knop | |
+| `.kg-school` (`data-school`) | "Basics at school": tabbladen met één vak (een echte tablist, pijltjes werken) | |
+| `.kg-drawer` | een paneel over de pagina (de projecten van een tool). Sluit met ✕, Escape of ernaast, de focus keert terug | navigatie naar een andere pagina |
+| `js/gears.js` (`window.kgGear`) | alles met tandwielen: de vorm (`outline`), de plaats (`layout`, middelpunten r1 + r2 uit elkaar) en de draaihoek (`angles`) | tandwielen die niet echt in elkaar grijpen |
 
 ### Toestanden
 Alles wat laadt of filtert, heeft een laad-, leeg- en fouttoestand. Voorbeelden: de auto op de home (`heating the nozzle…` → print → bij een fout een foto van de echte auto), de filter op /creations (`.kg-empty` met "Show everything"), de carrousel (`.kg-empty`), het e-mailadres kopiëren ("Copied", anders opent het mailprogramma).
@@ -269,8 +283,9 @@ Alles wat laadt of filtert, heeft een laad-, leeg- en fouttoestand. Voorbeelden:
 - **De 3D-auto:** three.js heeft eigen kleuren voor licht en materiaal (`--car-*`). `js/garage.js` leest ze uit `tokens.css`.
 - **Posities die JavaScript berekent** (stuiterende 703-knop, ontploffing op 788, plaats van de notities bij de auto) zijn runtime-getallen, geen ontwerpwaarden.
 - **Bewegingen in `@keyframes`** gebruiken `em`, `%` of `vh`, zodat ze meeschalen met de tekst.
+- **Tandwielen** (`js/gears.js`, `js/skills.js`): de module (tandgrootte) en het aantal tanden zijn meetkunde, geen ontwerpwaarden. Ze staan in de code, bij de berekening.
 
-**Elementen:** tape, polaroids, sticky notes, potloodlijnen, handgeschreven notities in Caveat.
+**Elementen:** tape, polaroids, sticky notes, potloodlijnen, handgeschreven notities in Caveat, tandwielen in strakke lijnen.
 **Licht en donker:** een gewone zon/maan-knop. Wisselen is een rustige cross-fade van 600 ms. In dark mode staan de koplampen van de auto aan, in light mode uit.
 
 ---
@@ -284,6 +299,8 @@ Alles wat laadt of filtert, heeft een laad-, leeg- en fouttoestand. Voorbeelden:
 - [ ] Laad-, leeg- en fouttoestand bekeken
 - [ ] Alleen tokenkleuren: geen verlopen, geen paars
 - [ ] Alleen klikbare dingen hebben een hover, en niets beweegt
+- [ ] Alles wat klikbaar lijkt, is ook klikbaar (en heeft het handje als cursor)
+- [ ] Elk feit over een vak of project komt van mij of uit de cursus, nooit verzonnen
 - [ ] Bekeken op 320, 390 en 1440 px en op 200 % zoom: geen horizontale scroll
 - [ ] Met Tab door de pagina gelopen: alles bereikbaar, focus zichtbaar, Escape sluit de lightbox
 - [ ] Contrast gemeten in dark en light mode
@@ -301,3 +318,11 @@ Alles wat laadt of filtert, heeft een laad-, leeg- en fouttoestand. Voorbeelden:
 - dec. 2026 · markeerstift en onderstrepingen achter losse woorden · nooit, titels in handschrift zijn genoeg
 - dec. 2026 · een nieuw ontwerp liet functies weg · een ontwerp vervangt de vorm, nooit de inhoud (Star Wars-404 en alle foutpagina's blijven)
 - dec. 2026 · losse hex- en px-waarden in componenten · alle waarden in `css/tokens.css`, de grep moet leeg zijn
+- dec. 2026 · het bladerenpatroon bleef onder het papier terwijl mijn cv tandwielen kreeg · tandwielen in strakke lijnen (geen potlood), echt in elkaar grijpend, zonder zichtbare naaf; de tanden niet te lang en te dun
+- dec. 2026 · knoppen zonder het handje als cursor · elke knop en klikbare zone krijgt `cursor: pointer`
+- dec. 2026 · de vaardigheden als kraftmappen met labeltape: "past niet bij de site" · één machine van tandwielen in de stijl van de site
+- dec. 2026 · een tool opende een aparte pagina zonder weg terug · een paneel over de pagina, en op `/projects?tool=` een knop "terug naar mijn cv" of "terug naar het project"
+- dec. 2026 · "Basis op school" als hangende labeltjes, met "nog niet ingebouwd" · tabbladen, en niets wat zegt dat ik er geen projecten van heb (ik toon ze bewust niet)
+- dec. 2026 · een verzonnen feit (het netwerk van de gameroom) · alleen wat ik vertelde of wat in de cursus staat
+- dec. 2026 · tandwielen in de navbar die alleen versiering waren: "mensen gaan denken dat ze hierop kunnen klikken" · geen versiering die klikbaar lijkt
+- dec. 2026 · een tandwiel dat maar één tik ver draaide · wat je aanzet, blijft lopen tot je het weer uitzet

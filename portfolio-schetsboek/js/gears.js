@@ -2,8 +2,6 @@
 // Gears, on every page (the gears from my CV).
 //  - [data-gears="home"|"page"]  big gears in the background. Clear on the home page,
 //    small and in the corners on the other pages. They turn while you scroll.
-//  - [data-gears="nav"]          the three coloured gears from my CV, in the header.
-//    They turn with the scroll too, and take an extra turn when the lights switch.
 //  - [data-write] timelines      the pencil line becomes a rack, and a gear (a pinion)
 //    rolls down it while you scroll.
 //
@@ -205,48 +203,7 @@
         addEventListener('resize', () => { if (innerWidth !== w || Math.abs(innerHeight - h) > 150) { w = innerWidth; h = innerHeight; build(); } });
     }
 
-    // ── 2. the coloured cluster in the header ────────────────────────────────
-    function initCluster(svg) {
-        const m = 2.1;
-        const gears = layout([{ n: 12 }, { n: 9, from: 0, angle: 140 }, { n: 8, from: 0, angle: 62 }], m);
-        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-        gears.forEach((g, i) => {
-            const one = gearSvg(g.n, m, '', 0);
-            const gEl = document.createElementNS(NS, 'g');
-            gEl.setAttribute('class', `kg-cog kg-cog-${i + 1}`);
-            [...one.childNodes].forEach((c) => gEl.appendChild(c));
-            const wrap = document.createElementNS(NS, 'g');
-            wrap.setAttribute('transform', `translate(${g.x.toFixed(2)} ${g.y.toFixed(2)})`);
-            wrap.appendChild(gEl);
-            svg.appendChild(wrap);
-            g.el = gEl;
-            const R = g.r + m + 1;
-            minX = Math.min(minX, g.x - R); minY = Math.min(minY, g.y - R); maxX = Math.max(maxX, g.x + R); maxY = Math.max(maxY, g.y + R);
-        });
-        svg.setAttribute('viewBox', `${minX.toFixed(1)} ${minY.toFixed(1)} ${(maxX - minX).toFixed(1)} ${(maxY - minY).toFixed(1)}`);
-
-        // the lights switch gives the driver an extra quarter turn, eased
-        let extra = 0, target = 0, anim = false;
-        document.querySelectorAll('[data-lights-switch]').forEach((b) => b.addEventListener('click', () => {
-            if (reduced) return;
-            target += Math.PI / 2;
-            if (!anim) { anim = true; requestAnimationFrame(ease); }
-        }));
-        function ease() {
-            extra += (target - extra) * 0.08;
-            if (Math.abs(target - extra) < 0.001) { extra = target; anim = false; }
-            turn();
-            if (anim) requestAnimationFrame(ease);
-        }
-        function turn() {
-            const a = (reduced ? 0 : scrollY * 0.004) + extra;
-            angles(gears, a).forEach((ang, i) => gears[i].el.setAttribute('transform', `rotate(${deg(ang).toFixed(2)})`));
-        }
-        turn();
-        on(turn);
-    }
-
-    // ── 3. timelines: a rack with a pinion rolling down it ───────────────────
+    // ── 2. timelines: a rack with a pinion rolling down it ───────────────────
     function initRack(list) {
         const m = 2.6, n = 18, r = m * n / 2, pitch = Math.PI * m;
         const svg = document.createElementNS(NS, 'svg');
@@ -350,9 +307,11 @@
         requestAnimationFrame(() => { queued = false; jobs.forEach((f) => f()); });
     }, { passive: true });
 
+    // the geometry, for other scripts that draw gears (the skills on the CV)
+    window.kgGear = { outline, toPath, circle, layout, angles, ADD, DED };
+
     document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('[data-gears="home"], [data-gears="page"]').forEach(initBackground);
-        document.querySelectorAll('[data-gears="nav"]').forEach(initCluster);
         document.querySelectorAll('.kg-timeline[data-write]').forEach(initRack);
     });
 })();

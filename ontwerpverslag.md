@@ -45,7 +45,7 @@ Met Claude verkende ik daarna zeven richtingen, elk vanuit een ander idee:
 **Waarom het schetsboek.**
 - **De brief:** "ik maak dingen" is mijn kern. Een schetsboek is de plek waar je dingen maakt. Code, tekeningen, 3D-prints en recepten horen er allemaal in thuis, zonder dat het serieuze werk verdwijnt: projecten krijgen een eigen pagina, de rest staat bij Creations.
 - **Herkenbaar zonder logo:** puntjespapier, tape, polaroids, Caveat-handschrift en mijn eigen auto die zich laag per laag op het papier print. Geen enkel deel komt uit een template.
-- **Mijn huisstijl blijft:** het bladerenpatroon van mijn cv en motivatiebrief ligt zacht onder het papier.
+- **Mijn huisstijl blijft:** eerst lag het bladerenpatroon van mijn cv en motivatiebrief onder het papier. Toen mijn cv tandwielen kreeg, kwamen die ook op de site (zie 3.12).
 - **Het verhaal van de auto blijft:** de printanimatie uit richting 2–5 (*"die 3D print animatie die je had was wel geweldig, die moet er wel in"*) zit nu op het papier, zonder HMI-kader.
 - **Principe:** één kenmerkende animatie (de print, en beelden die zichzelf in potlood tekenen), de rest blijft rustig.
 
@@ -122,6 +122,20 @@ De AI schreef eerst wervende zinnen ("passion for technology", "Tech Enthusiast"
 - **Haperen.** Effecten zoals bloom en realtime schaduwen maakten de home traag op een gewone laptop. Ik bleef melden dat het *"haperig"* was tot het vlot liep: geen post-processing, vaste schaduwen, de portretschets één keer getekend.
 - **Dark mode.** De eerste dark mode was gewoon "donker": de tape was onzichtbaar en *"op darkmode heeft het ook niet echt dezelfde vibe"*. Nu is het hetzelfde schetsboek 's avonds: warm bruin papier, crèmekleurige polaroids, stevigere tape.
 
+### 3.12 Tandwielen in plaats van bladeren
+Mijn cv kreeg tandwielen, dus de bladeren op de site moesten weg. De AI tekende ze eerst in potlood, met een cirkel van tandwielen in het midden. *"ik wil die middencirkel van tandwielen niet zien, ik wil het zoals je toen bij je voorbeelden had getoond, 1 langs links en 2 langs rechts die gewoon in elkaar zitten en dan niet in de tekenstijl"*, en *"nu vind ik de tanden bv iets te lang en te dun"*. Nu zijn het strakke lijnen met echte tanden: ze zijn berekend, dus ze grijpen echt in elkaar en draaien mee als je scrolt. Op de tijdlijn wordt de lijn een tandheugel met een tandwiel dat naar beneden rolt, en *"het is leuk als het vanboven een verroest tandwiel is en naarmate je naar beneden gaat dat je een vernieuwd tandwiel ziet"*: mijn verhaal van oud naar nieuw.
+
+### 3.13 Mijn vaardigheden als machine
+De AI stelde eerst gekleurde labels voor, daarna kraftmappen met labeltape, en daarna een ringmap, een ladekast en een snijmat. *"Past niet bij de site"* en *"dit spreekt me gewoon niet echt aan, dat tandwiel idee lijkt me op zich wel nice"*. Nu is het één machine, in dezelfde lijnen als de rest:
+- **een tandwieltrein:** elk tandwiel is iets wat ik kan bouwen, hoe groter hoe meer projecten. Tik erop en de trein draait, en ernaast staan de tools en de projecten;
+- **een transportband** voor hoe ik werk (Git, Docker, …): die tools draaien onder elk project mee. *"als ik op zo'n tandwiel duw moet het ook blijven draaien"*, dus de tandwielen van de band zijn een aan/uit-knop;
+- **tabbladen** voor de basis van school. De AI zette er "nog niet ingebouwd" bij, maar *"ik heb wel projecten hiervan maar hier ben ik gewoon niet echt trots op"*. Die zin is weg.
+
+Een tool aanklikken stuurde je eerst naar een aparte pagina, *"maar ik heb bv geen back om terug te gaan"*. Nu opent een paneel over de pagina, en wie toch naar de projectenpagina gaat, krijgt een knop terug naar het cv of naar het project.
+
+### 3.14 Alleen wat klikbaar is, lijkt klikbaar
+Rechts in de navigatie stonden drie gekleurde tandwielen, als versiering. *"mensen gaan denken dat ze hierop kunnen klikken en dit is niet zo"*. Ze zijn weg. Omgekeerd kreeg elke knop het handje als cursor, en de tekst van een projectkaart wordt bij hover zwart (*"nu zie je die tekst amper donkerder worden"*). Dezelfde regel als bij 3.1: wat eruitziet als iets om op te klikken, moet ook iets doen.
+
 ---
 
 ## 4. Wat liep er mis, en hoe loste ik het op?
@@ -136,6 +150,11 @@ De AI schreef eerst wervende zinnen ("passion for technology", "Tech Enthusiast"
 | Kon de 3D-auto niet laden (geen WebGL), dan bleef er een lege plek. | Fouttoestand: een foto van de echte auto met een zin die zegt wat er gebeurt. |
 | Een filter zonder resultaat (een oude link `?cat=video`) toonde niets. | Lege toestand met een knop "Show everything". |
 | De 🥚 in de footer was verborgen voor schermlezers, maar wel bereikbaar met Tab. | Uit de tabvolgorde gehaald: hij blijft een easter egg voor wie hem ziet. |
+| Op een 320 px-gsm liepen de home-tabs, de chips en de Wolf-foto's uit het scherm, en mijn e-mailadres werd afgeknipt. | Chips op één rij die je swipet, het e-mailadres schaalt mee en breekt voor de @, de Wolf-carrousel blijft binnen zijn kolom. Gemeten: 0 px horizontaal scrollen op 320 en 360 px. |
+| Op de Wolf-foto's klikken opende de grote foto niet meer, sinds je ze kon slepen. | Slepen begint pas na 6 px beweging. Een gewone klik opent de foto weer groot. |
+| De transportband haperde soms. | Na één ronde sprong hij terug, maar een ronde was een paar pixels te lang berekend. Nu wordt de lengte gemeten. |
+| Het paneel met de projecten van een tool viel onder de navigatie. | Het paneel hangt nu buiten de inhoud van de pagina, boven alles. |
+| Een tekst over een vak klopte niet (de AI verzon dat ik het netwerk van de gameroom opzette). | Herschreven volgens de leerdoelen en labs van de cursus Network Essentials. |
 
 **Toestanden van het interactieve element** (de auto op de home en de filter op /creations):
 

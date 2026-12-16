@@ -59,6 +59,9 @@
   --kg-cog-1: #2c5f8a;                      /* the coloured cluster in the header */
   --kg-cog-2: #b7362c;
   --kg-cog-3: #5ba3d9;
+  --kg-ink-strong: #000000;  /* project cards on hover: the text goes fully black */
+  --kg-gear-on: rgba(245, 197, 66, 0.55);   /* the chosen skill gear: a marker colour */
+  --kg-belt-rib: rgba(34, 32, 28, 0.14);
   /* the gear on the timelines: rusty at the top, renewed at the bottom */
   --kg-rust-1: #b0612e;      /* rust, light */
   --kg-rust-2: #6e3517;      /* rust, dark edge */
@@ -101,6 +104,9 @@
   --kg-cog-1: #a8c8e8;
   --kg-cog-2: #e8a196;
   --kg-cog-3: #5ba3d9;
+  --kg-ink-strong: #ffffff;
+  --kg-gear-on: rgba(245, 197, 66, 0.35);
+  --kg-belt-rib: rgba(240, 228, 205, 0.12);
   --kg-sticky: #e9d58a;
   --kg-portrait: #efe6d4;
 
@@ -171,7 +177,6 @@
   --size-portrait: calc(var(--spacing) * 37.5);    /* 150 px on a phone */
   --size-portrait-sm: calc(var(--spacing) * 42);   /* 168 px from sm */
   --size-pola-pile: 15rem;
-  --size-cogs: calc(var(--spacing) * 11);    /* the gear cluster in the header */
   --focus-ring: 2px;
   --focus-offset: 3px;
   --move-s: calc(var(--spacing) * 0.75);      /* small lift on hover */

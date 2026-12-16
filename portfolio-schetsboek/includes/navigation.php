@@ -16,7 +16,7 @@ $languageNames = ['en' => 'English', 'nl' => 'Nederlands', 'fr' => 'Français', 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center gap-2 sm:gap-4">
         <a href="/" class="flex items-center gap-3 sm:gap-4 mr-auto min-w-0 rounded-lg kg-focus" <?= $currentPage === 'home' ? 'aria-current="page"' : '' ?>>
             <span class="kg-logo w-11 h-6 sm:w-18 sm:h-10" aria-hidden="true"></span>
-            <span class="font-hand text-hand-m xs:text-hand-xl sm:text-3xl font-bold text-ink whitespace-nowrap">Kayn Gheyskens</span>
+            <span class="kg-brand">Kayn Gheyskens</span>
         </a>
 
         <div class="hidden lg:flex items-center gap-1">
@@ -35,7 +35,7 @@ $languageNames = ['en' => 'English', 'nl' => 'Nederlands', 'fr' => 'Français', 
             <button type="button" x-ref="langBtn" @click="langOpen = !langOpen" :aria-expanded="langOpen.toString()" aria-haspopup="true"
                     class="kg-lang-btn" aria-label="<?= e(__('Language')) ?>: <?= e($languageNames[$locale] ?? 'English') ?>">
                 <?php lang_flag($locale); ?>
-                <span class="hidden xs:inline text-xs font-medium text-ink"><?= $languages[$locale] ?? 'EN' ?></span>
+                <span class="hidden sm:inline text-xs font-medium text-ink"><?= $languages[$locale] ?? 'EN' ?></span>
                 <svg class="kg-lang-caret w-3 h-3 text-muted" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4.5l3.5 3.5 3.5-3.5"/></svg>
             </button>
             <div x-show="langOpen" x-cloak x-transition.opacity.duration.150ms class="kg-lang-menu">
@@ -48,9 +48,6 @@ $languageNames = ['en' => 'English', 'nl' => 'Nederlands', 'fr' => 'Français', 
         </div>
 
         <?php lights_switch(); ?>
-
-        <!-- the three coloured gears from my CV, at the far right: they turn with the scroll and with the lights switch (js/gears.js) -->
-        <svg class="kg-cogs hidden sm:block" data-gears="nav" aria-hidden="true" focusable="false"></svg>
     </div>
 </nav>
 

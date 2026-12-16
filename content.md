@@ -99,7 +99,9 @@ Projects en Creations zijn bewust twee pagina's: het serieuze werk wordt zo niet
 - **Kernboodschap:** "Echte projecten, en je ziet precies wat ík deed."
 - **Volgorde:** uitgelicht → AR → web → automatisering en IoT. Niet per schooljaar.
 - **Kaart:** beeld · titel · 1 zin · rol (solo / team van N) · stack · jaar · status
-- **Detail:** What it is · My role · Built with · Course · Year · Status · context · wat ik maakte · mijn bijdrage · links en downloads · beelden (klik = groot, swipen, pijltjes, Esc sluit)
+- **Filter:** chips per soort. Op de gsm staan ze op één rij die je opzij swipet.
+- **Detail:** op een laptop staan de foto's links (ze blijven staan als je scrolt) en de tekst rechts, op de gsm de foto's bovenaan. Groep · jaar → titel → wat het is → feiten (rol, vak, status, groter gezet) → **Built with** (de tools als onderstreepte woorden, een link als een ander project de tool ook gebruikt) → **Worked in** (editors) → "Part of {vaardigheid} on my CV →" → links en downloads → het verhaal. Beelden: klik = groot, swipen, pijltjes, Esc sluit.
+- **Een tool of vaardigheid** (`/projects?tool=docker`, `/projects?stack=plc`): bovenaan wat het is, bij welke vaardigheid op mijn cv het hoort en welke tools er nog in zitten, daaronder de projecten ermee en een strook "My other projects". Wie van het cv of een project komt (`&from=cv` of `&from={slug}`), krijgt een knop terug: "← Back to my CV" of "← Back to {project}".
 
 | # | Project | Wat | Vak, jaar | Rol | Stack | Links |
 |---|---|---|---|---|---|---|
@@ -122,7 +124,7 @@ Projects en Creations zijn bewust twee pagina's: het serieuze werk wordt zo niet
 - **Doel:** de "fun stuff". Tonen dat ik graag dingen maak, ook buiten de grote projecten.
 - **Publiek:** vooral bedrijven die willen weten wie er achter de projecten zit.
 - **Kernboodschap:** "Ik maak graag dingen, en ik maak ze af."
-- **Inhoud:** 32 polaroids met een filter **Food · Drawing & paint · 3D print · Tech & setup**, elk met het aantal.
+- **Inhoud:** 32 polaroids met een filter **Food · Drawing & paint · 3D print · Tech & setup**, elk met het aantal. Op de gsm één per rij, met de foto naast de tekst.
   - Print: de Porsche 911 op 1:20 (linkt naar de home), VW-houders, Toothless wobble head
   - Art: Monster Book, de engel-en-duivelmuur met schets, Warhammer-miniaturen
   - Tech: de foutpagina's (725, 218, 777), elk met een link naar de echte pagina, en de gameroom
@@ -138,8 +140,8 @@ Projects en Creations zijn bewust twee pagina's: het serieuze werk wordt zo niet
 - **Kernboodschap:** "Een maker met een weg: van machines naar software, en terug."
 - **Volgorde:** wie ik ben → mijn verhaal → buiten code → werk → Wolf
 - **4.1 Wie ik ben:** draw, paint miniatures, 3D print, bake, karting, snowboarding, wakeboarding, consoles, Siberian husky Wolf.
-- **4.2 Mijn verhaal (#journey):** tijdlijn met het nieuwste bovenaan (ook op de home en het cv), getypt tijdens het scrollen. Van oud naar nieuw: before 2018 → Githo Nijlen 2018–2024 (Industriële wetenschappen → Elektromechanica, DCM) → Thomas More 2024–2026 → stage Thermal Focus maart–mei 2027 → next: software and machines together. Max. 75 tekens per regel.
-- **4.3 Buiten code:** op /about kort in kolommen, met "More about my hobbies →". Op /hobbies krijgt elke hobby een eigen layout: fotostrook (tekenen), grote foto + sticky note (miniaturen), raster (3D-prints), video (gameroom), drie kleine kaarten (snowboarden · karten · wakeboarden), stapel polaroids met "next photo" (Wolf).
+- **4.2 Mijn verhaal (#journey):** tijdlijn met het nieuwste bovenaan (ook op de home en het cv), getypt tijdens het scrollen. De lijn is een tandheugel: een tandwiel rolt naar beneden terwijl je scrolt, bovenaan verroest en onderaan nieuw staal. Van oud naar nieuw: before 2018 → Githo Nijlen 2018–2024 (Industriële wetenschappen → Elektromechanica, DCM) → Thomas More 2024–2026 → stage Thermal Focus maart–mei 2027 → next: software and machines together. Max. 75 tekens per regel.
+- **4.3 Buiten code:** op /about kort in kolommen, met "More about my hobbies →". Op /hobbies krijgt elke hobby een eigen layout: fotostrook (tekenen), grote foto + sticky note (miniaturen), raster (3D-prints), video (gameroom), drie kleine kaarten (snowboarden · karten · wakeboarden), een carrousel van polaroids die rond blijft gaan (Wolf): swipen of slepen, de volgende foto piept ernaast, klik = groot.
 - **4.4 Werk:** De Boekt 2021–2022 (afwasser → sous-chef, weekends en vakanties), Trenta Sette 2022–nu (sous-chef, desserts), af en toe sushibar Kintsukuroi.
 
 ---
@@ -149,13 +151,24 @@ Projects en Creations zijn bewust twee pagina's: het serieuze werk wordt zo niet
 - **Doel:** alles op één plek, makkelijk te scannen en te downloaden.
 - **Publiek:** HR en stagebegeleiders.
 - **Kernboodschap:** "Dit is wat ik kan en wat ik deed, op één pagina."
-- **Inhoud:** contact (e-mail, telefoon, LinkedIn, GitHub, 2250 Olen, rijbewijs B) · profiel · ervaring · opleiding (stage Thermal Focus 2027, Thomas More, Githo Nijlen) · skills (alleen wat in een project terugkomt) · talen (Nederlands moedertaal, Engels B2, Frans A1) · pdf-download in de taal van de site.
+- **Inhoud:** contact (e-mail, telefoon, LinkedIn en GitHub met hun icoon, 2250 Olen, rijbewijs B) · profiel · ervaring · opleiding (stage Thermal Focus 2027, Thomas More, Githo Nijlen) · vaardigheden (zie 5.1) · talen (Nederlands moedertaal, Engels B2, Frans A1) · pdf-download in de taal van de site.
+
+### 5.1 Vaardigheden: één machine
+- **Doel:** tonen wat ik kan bouwen, met het bewijs (de projecten) één klik verder, zonder dat de bezoeker de pagina verlaat.
+- **Kernboodschap:** "Dit kan ik bouwen, en hier zie je waarmee."
+- **De tandwieltrein:** elk tandwiel is iets wat ik kan bouwen, hoe groter hoe meer projecten: Laravel · Full-stack (Angular & .NET) · AR · Mobiel · PLC · IoT · Web · Ontwerp. Tik op een tandwiel: de hele trein draait mee, en op een getapet blad ernaast staat wat ik ermee kan, de tools en de polaroids van de projecten. `/cv#stack-plc` opent meteen dat tandwiel.
+- **Tools:** onderstreepte woorden. Een klik opent een paneel met de projecten van die tool (van rechts op een laptop, van onder op de gsm). ✕, Escape of ernaast klikken sluit het, en je staat waar je was. Onderaan: "See on the projects page".
+- **Zo werk ik:** een transportband tussen twee tandwielen, met Git, GitHub Actions, Docker, Testing & debugging, Agile/Scrum, Linux/Bash, VS Code, Visual Studio, PhpStorm. De band schuift mee met de trein en met het scrollen. Tik op een tandwiel van de band en hij blijft draaien, tik nog eens om te stoppen.
+- **Basis op school:** tabbladen zoals op de home (Java · React · MySQL · Postman · Network fundamentals), met één vak eronder: wat ik ervan ken, in drie punten. Network fundamentals volgt de leerdoelen en labs van Network Essentials (OSI en TCP/IP, subnetten en VLSM, routers en switches in Packet Tracer).
+- **Niet:** "nog niet ingebouwd" of iets anders dat zegt dat ik er projecten van heb: die zijn er, maar ik toon ze bewust niet.
+- **Zonder JavaScript:** alle bladen en tabvakken staan onder elkaar, tools zijn gewone links naar /projects.
 
 ---
 
 ## 6. Overal
 
-- **Header:** logo + naam (link naar home) · Projects · Creations · About Me · CV · taal (één vlag, de andere talen bij klik) · licht/donker. Op de gsm staan de pagina's in een balk onderaan.
+- **Header:** logo + naam (link naar home) · Projects · Creations · About Me · CV · taal (één vlag, de andere talen bij klik) · licht/donker. Niets erachter dat klikbaar lijkt maar het niet is (de tandwielen die er stonden, zijn weg). Op de gsm staan de pagina's in een balk onderaan; daar verdwijnt de taalcode en schaalt mijn naam mee.
+- **Achtergrond:** grote tandwielen die in elkaar grijpen: op de home één links en een paar rechts, op de andere pagina's klein in de hoeken. Ze draaien mee als je scrolt.
 - **Footer:** e-mail, GitHub, LinkedIn, Facebook, Instagram, 🥚
 - **Foutpagina's:** alle grappen blijven, ook de Star Wars-intro op de 404. Met de gewone navigatie, footer en schetsboekstijl.
 - **Per pagina:** eigen `<title>`, `meta description`, `canonical`, en `og:`-tags voor LinkedIn/WhatsApp/Teams met een deelafbeelding (`images/og-image.png`: foto, naam, tagline, de auto).
@@ -167,7 +180,7 @@ Projects en Creations zijn bewust twee pagina's: het serieuze werk wordt zo niet
 - [x] **Stijl:** schetsboek. Papier met fijne puntjes, tape, polaroids, potloodlijnen. Dark mode = warm bruin papier, crèmekleurige polaroids.
 - [x] **Font:** Instrument Sans om te lezen, Caveat als handschrift. Geen derde font.
 - [x] **Talen:** EN, NL, FR, DE, automatisch vertaald.
-- [x] **Decoratie:** het bladerenpatroon blijft als zachte laag onder het papier (hoort bij mijn huisstijl, staat ook op mijn cv en motivatiebrief).
+- [x] **Decoratie:** tandwielen in strakke lijnen, echt berekend (ze grijpen in elkaar). Ze vervangen het bladerenpatroon, omdat mijn cv nu ook tandwielen heeft.
 - [x] **Signatuur:** mijn 3D-geprinte auto die zich print in de hero. Beelden die zichzelf in potlood tekenen.
 - [x] **Licht/donker:** zon/maan-knop op elke pagina, cross-fade van 600 ms. Koplampen aan in dark mode.
 - [x] **Projectdetail:** eigen pagina per project.
@@ -182,7 +195,8 @@ Projects en Creations zijn bewust twee pagina's: het serieuze werk wordt zo niet
 **Inhoud** · alle teksten, foto's en projecten zijn van mij. Projectinfo komt uit de opdrachten en verslagen van Thomas More en Githo Nijlen, en de documentatie van de DCM-stage (`files/DCM-stage GIP.pdf`, foto's met toestemming van DCM).
 
 **Beeld**
-- Bladerenpatroon: Freepik, "Watercolor tropical leaves background" (bestand `watercolor-tropical-leaves-background_52683-64400`), in grijs omgezet.
+- Tandwielen: zelf berekend in `js/gears.js` (evolvente tanden), geen beeldbestand.
+- Bladerenpatroon (niet meer gebruikt, het bestand staat nog in `images/`): Freepik, "Watercolor tropical leaves background" (bestand `watercolor-tropical-leaves-background_52683-64400`), in grijs omgezet.
 - Foto's, tekeningen, 3D-prints, gerechten: eigen werk van Kay.
 - 3D-model van de auto: `models/porsche.glb`, gemaakt van de STL- en gcode-bestanden van de auto die Kay zelf printte en bedraadde (`porsche_911_led_magneet`).
 - Logo: mijn eigen KG-monogram (KgWorks), in inkt gezet voor deze site.

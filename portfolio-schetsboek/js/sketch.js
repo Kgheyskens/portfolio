@@ -4,6 +4,8 @@
 //    pencil frame → grey hatched sketch → colour. Each image plays once.
 //  - [data-filter] buttons filter [data-cat] items (used on /creations and /projects).
 //  - [data-cue] links hide themselves once their target is in view (project page).
+//  - [data-loop] photo rows go round and round: swipe on a phone, drag with the mouse or use the
+//    arrow keys. The next photo always peeks in, so you can see there are more.
 //  - [data-write] timelines (About · My story) are written while you scroll: the pencil line
 //    grows with the scroll position, and each step is written when it comes into view:
 //    the year in handwriting, then the title and text typed letter by letter. Once each.
@@ -178,5 +180,74 @@
         });
     }
 
-    document.addEventListener('DOMContentLoaded', () => { initFilters(); initDraw(); initWrite(); initCue(); });
+    function initLoops() {
+        document.querySelectorAll('[data-loop]').forEach((row) => {
+            const items = [...row.children];
+            if (items.length < 2) return;
+            // one copy of every photo before and after, so there is always one more to swipe to.
+            // The copies are only for looks: hidden for screen readers, a click opens the real photo.
+            const copy = (el) => {
+                const c = el.cloneNode(true);
+                c.setAttribute('aria-hidden', 'true');
+                c.querySelectorAll('img').forEach((img) => { img.setAttribute('data-no-zoom', ''); img.removeAttribute('loading'); });
+                c.addEventListener('click', () => el.querySelector('img')?.click());
+                return c;
+            };
+            row.prepend(...items.map(copy));
+            row.append(...items.map(copy));
+            const n = items.length;
+            const set = () => row.children[n * 2].offsetLeft - row.children[n].offsetLeft;
+            const centre = (el) => el.offsetLeft + el.offsetWidth / 2 - row.clientWidth / 2;
+            const home = () => { row.scrollLeft = centre(row.children[n]); };
+            home();
+            addEventListener('resize', home);
+            addEventListener('load', home);
+
+            // when it comes to rest on a copy, jump (invisibly) to the same photo in the middle set
+            const settle = () => {
+                if (dragging) return;
+                const w = set(), lo = centre(row.children[n]) - row.clientWidth / 2;
+                if (row.scrollLeft < lo) row.scrollLeft += w;
+                else if (row.scrollLeft >= lo + w) row.scrollLeft -= w;
+            };
+            let t = 0;
+            row.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(settle, 140); }, { passive: true });
+
+            // drag with the mouse (touch scrolls by itself)
+            let dragging = false, startX = 0, startLeft = 0, moved = 0;
+            // the row only takes over the mouse once you really drag: a plain click still reaches the photo
+            let pressed = false, pointer = 0;
+            row.addEventListener('pointerdown', (e) => {
+                if (e.pointerType !== 'mouse' || e.button !== 0) return;
+                pressed = true; moved = 0; startX = e.clientX; startLeft = row.scrollLeft; pointer = e.pointerId;
+            });
+            row.addEventListener('pointermove', (e) => {
+                if (!pressed) return;
+                moved = Math.max(moved, Math.abs(e.clientX - startX));
+                if (!dragging && moved > 6) {
+                    dragging = true;
+                    row.classList.add('is-dragging');
+                    row.setPointerCapture(pointer);
+                }
+                if (dragging) row.scrollLeft = startLeft - (e.clientX - startX);
+            });
+            const stop = () => {
+                pressed = false;
+                if (!dragging) return;
+                dragging = false;
+                // snap to the photo nearest the middle
+                const mid = row.scrollLeft + row.clientWidth / 2;
+                const near = [...row.children].reduce((a, b) => (Math.abs(b.offsetLeft + b.offsetWidth / 2 - mid) < Math.abs(a.offsetLeft + a.offsetWidth / 2 - mid) ? b : a));
+                row.classList.remove('is-dragging');
+                row.scrollTo({ left: centre(near), behavior: reduced ? 'auto' : 'smooth' });
+            };
+            row.addEventListener('pointerup', stop);
+            row.addEventListener('pointercancel', stop);
+            // a drag is not a click: do not open the photo
+            row.addEventListener('click', (e) => { if (moved > 6) { e.preventDefault(); e.stopPropagation(); moved = 0; } }, true);
+            row.addEventListener('dragstart', (e) => e.preventDefault());
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => { initFilters(); initDraw(); initWrite(); initCue(); initLoops(); });
 })();
