@@ -1,4 +1,4 @@
-# AGENTS.md · kgworks.be
+# AGENTS.md
 
 Regels voor elke AI die aan deze site werkt. Lees dit volledig voor je iets aanpast.
 **Wat** er op de site komt, staat in `content.md`. Dit bestand zegt **hoe**.
@@ -174,13 +174,10 @@ Voeg geen libraries, frameworks of fonts toe zonder dat eerst te vragen.
 **Vorm:** volledige zinnen die een klein verhaal vertellen. Geen puntkomma's.
 
 ### Schrijf zoals deze zinnen (van mijn eigen site)
-- "Started with washing dishes and worked my way up to sous-chef."
 - "This was the first project where we worked with an actual external stakeholder (although the client is played by a teacher)."
 - "For now it's mostly printing free designs from MakerWorld, but I've already redesigned one file myself to better fit what I actually needed."
 - "We didn't really split things up as 'you do this, I do that'."
 - "Now that I think about it, I'd like to grab myself some coffee."
-
-> Kay: schrapt een zin als hij die niet zelf schreef, en vult aan met eigen zinnen.
 
 ### Zeg dit, niet dat
 | Wel | Niet |
@@ -296,9 +293,7 @@ Alles wat laadt of filtert, heeft een laad-, leeg- en fouttoestand. Voorbeelden:
 
 ---
 
-## Regels die erbij kwamen
-
-Kay vult dit aan telkens de AI iets doet wat hij niet wil. Formaat: `datum · wat ging er mis · nieuwe regel`.
+## Regels die je fout doet en ik aangepast wil hebben
 
 - dec. 2026 · de hero kreeg een HMI-kader met statusregels en keycaps: "ziet eruit als elk portfolio" en "heel AI" · geen HMI-kader, geen mono-statusregels, geen keycaps
 - dec. 2026 · lichten die openklapten als een klamboe rond de auto: "raar" · de auto staat gewoon op het papier
