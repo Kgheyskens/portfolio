@@ -1,0 +1,237 @@
+@import "tailwindcss";
+
+@source "../**/*.php";
+
+/* Use class-based dark mode (.dark on <html>) instead of media query */
+@variant dark (&:where(.dark, .dark *));
+
+/* Native smooth cross-fade between full-page navigations (Chromium 126+).
+   No JS, no SPA rewrite — browsers without support just do a normal navigation. */
+@view-transition {
+  navigation: auto;
+}
+
+@theme {
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-light-blue: #dcf1f7;
+  --color-brand-sky-blue: #bfe5f4;
+  --color-brand-teal: #9cc5c3;
+  --color-brand-gray-blue: #d4e5e7;
+  --color-brand-deep-blue: #3e88cd;
+
+  --color-brand-blue-50: var(--color-brand-light-blue);
+  --color-brand-blue-100: var(--color-brand-sky-blue);
+  --color-brand-blue-200: var(--color-brand-teal);
+  --color-brand-blue-300: #7ab0d0;
+  --color-brand-blue-400: #5a9ccc;
+  --color-brand-blue-500: var(--color-brand-deep-blue);
+  --color-brand-blue-600: #2c6aa0;
+
+  --color-brand-green-50: var(--color-brand-gray-blue);
+  --color-brand-green-100: var(--color-brand-teal);
+  --color-brand-green-200: var(--color-brand-sky-blue);
+  --color-brand-green-400: #6ba3a1;
+  --color-brand-green-500: var(--color-brand-teal);
+
+  --color-card-green: #2d9f6f;
+  --color-card-green-bg: #e8f5ee;
+
+  --color-brand-red: #ef4444;
+
+  --color-accent: var(--color-brand-deep-blue);
+  --color-accent-content: #f0f9ff;
+  --color-accent-foreground: #ffffff;
+}
+
+.dark {
+  --color-accent: var(--color-white);
+}
+
+/* =============================================
+   Glass Card
+   ============================================= */
+.glass-card {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  transform: translateZ(0); /* Force GPU layer */
+}
+
+.dark .glass-card {
+  background: rgba(31, 41, 55, 0.92);
+  border: 1px solid rgba(75, 85, 99, 0.4);
+}
+
+/* =============================================
+   Profile Picture Spinning Ring
+   ============================================= */
+.pfp-spin {
+  background: conic-gradient(from 0deg, #3e88cd 0%, #9cc5c3 33%, #5ba3d9 66%, #3e88cd 100%);
+  opacity: 0.6;
+  animation: pfp-rotate 8s linear infinite; /* Slower is smoother */
+  will-change: transform;
+}
+
+@keyframes pfp-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* =============================================
+   Reveal Animations (scroll-triggered)
+   ============================================= */
+.reveal-enter {
+  opacity: 0;
+  transform: translateY(16px) scale(0.98);
+  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* =============================================
+   Spotlight hover glow (Kokonut-UI inspired, subtle)
+   Applies to every glass_card_open()/.glass-card card
+   site-wide — driven by --spot-x/--spot-y set in js/animations.js
+   ============================================= */
+.glass-card,
+.spotlight-card {
+  position: relative;
+  isolation: isolate;
+}
+
+.glass-card::before,
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  transition: opacity 0.4s ease;
+  background: radial-gradient(280px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(62, 136, 205, 0.14), transparent 70%);
+}
+
+.dark .glass-card::before,
+.dark .spotlight-card::before {
+  background: radial-gradient(280px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(122, 176, 208, 0.16), transparent 70%);
+}
+
+.glass-card:hover::before,
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+/* =============================================
+   Shine sweep for primary CTA buttons — used sparingly
+   ============================================= */
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shine::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.6s ease;
+  pointer-events: none;
+}
+
+.btn-shine:hover::after {
+  left: 130%;
+}
+
+/* =============================================
+   Tilt cards (creations gallery)
+   ============================================= */
+.tilt-grid {
+  perspective: 1000px;
+}
+
+.tilt-card {
+  will-change: transform;
+  transition: transform 0.2s ease-out;
+}
+
+/* =============================================
+   Hero (home) — shimmering name
+   ============================================= */
+/* Gradient lives on each letter (not the parent) so background-clip:text
+   keeps working once every character is its own inline-block span for
+   the entrance animation — a shared ancestor gradient does not paint
+   through inline-block descendants. background-position-x is offset per
+   letter (--i) across a background sized to the whole word (--hero-name-len)
+   so the gradient still reads as one continuous sweep across the name. */
+.hero-letter {
+  background-image: linear-gradient(90deg, var(--color-brand-blue-500), var(--color-brand-green-500));
+  background-size: calc(var(--hero-name-len, 14) * 1.6em) 100%;
+  background-position-x: calc(var(--i, 0) * -1.6em);
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tilt-card { transition: none; }
+}
+
+/* =============================================
+   Bottom Tab Bar (phone only)
+   ============================================= */
+.bottom-nav {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+
+/* =============================================
+   Animated gradient border — placeholder/empty-state cards
+   ============================================= */
+.gradient-border {
+  position: relative;
+  border-radius: 1rem;
+}
+
+.gradient-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(120deg, var(--color-brand-blue-500), var(--color-brand-green-500), var(--color-brand-blue-500));
+  background-size: 200% 200%;
+  animation: gradient-border-spin 6s linear infinite;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+@keyframes gradient-border-spin {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gradient-border::before { animation: none; }
+  .reveal-enter, .reveal-visible { transition: none; }
+}
+
+/* =============================================
+   Image Blur Background (edge extension)
+   ============================================= */
+.img-blur-bg {
+  /* Only apply very light saturation, skip blur if image is already blurred */
+  filter: saturate(1.1);
+  transform: scale(1.02);
+  backface-visibility: hidden;
+}

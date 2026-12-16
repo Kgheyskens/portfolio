@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Richting · HMI-bedieningspaneel · Kayn Gheyskens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Instrument Sans", system-ui, sans-serif; line-height: 1.5; background: #e5e7eb; color: #111827; }
+  
+  .mock.on { display: block; }
+  img { display: block; max-width: 100%; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+  .mono { font-family: "Martian Mono", ui-monospace, monospace; }
+
+  /* ================= A. HMI-mix ================= */
+  .hmi { --bg: #0f141c; --panel: #161d28; --raised: #1f2937; --line: rgba(255,255,255,.1); --ink: #eef1f5; --ink2: #b8c0cc; --muted: #8a94a3; --acc: #5BA3D9; --ok: #4cc38a; --warn: #f5c542; background: var(--bg); color: var(--ink); padding-bottom: 64px; }
+  .hmi header { display: flex; align-items: center; gap: 16px; padding: 12px 24px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  .hmi header .brand { font-weight: 600; margin-right: auto; }
+  .hmi .fkey { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--raised); color: var(--ink); font-size: 14px; text-decoration: none; box-shadow: inset 0 -2px 0 rgba(0,0,0,.35); }
+  .hmi .fkey b { font-family: "Martian Mono", monospace; font-size: 11px; color: var(--muted); font-weight: 500; }
+  .hmi .lampbtn { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line); background: radial-gradient(circle at 50% 45%, #ffe9a8, #f5c542 55%, #8a6d10); box-shadow: 0 0 12px rgba(245,197,66,.5); }
+  .hmi .hero { display: grid; grid-template-columns: 5fr 7fr; gap: 32px; align-items: center; padding: 64px 0 48px; }
+  .hmi h1 { font-size: 48px; line-height: 1.1; margin: 0 0 16px; font-weight: 600; }
+  .hmi .lead { font-size: 22px; color: var(--ink); margin: 0 0 12px; }
+  .hmi p { color: var(--ink2); margin: 0 0 12px; }
+  .hmi .proc { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .hmi .proc-bar { display: flex; justify-content: space-between; padding: 8px 16px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+  .hmi .proc-bar .run { color: var(--ok); }
+  .hmi .proc img { padding: 24px 24px 8px; }
+  .hmi .proc-status { display: flex; gap: 24px; flex-wrap: wrap; padding: 12px 16px 16px; font-size: 12px; color: var(--ink2); }
+  .hmi .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); margin-right: 6px; }
+  .hmi .dot.warn { background: var(--warn); }
+  .hmi .dot.off { background: #4b5563; }
+  .hmi h2 { font-size: 24px; margin: 48px 0 16px; font-weight: 600; display: flex; gap: 12px; align-items: baseline; }
+  .hmi h2 small { font-family: "Martian Mono", monospace; font-size: 12px; color: var(--muted); font-weight: 400; }
+  .hmi .stations { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .hmi .station { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .hmi .station .top { display: flex; justify-content: space-between; padding: 8px 12px; font-size: 11px; color: var(--muted); border-bottom: 1px solid var(--line); }
+  .hmi .station img { aspect-ratio: 16/9; object-fit: cover; width: 100%; }
+  .hmi .station .body { padding: 12px 16px 16px; }
+  .hmi .station h3 { margin: 0 0 4px; font-size: 20px; }
+  .hmi .station p { font-size: 14px; }
+  .hmi .tags { font-size: 11px; color: var(--muted); }
+  .hmi .log { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .hmi .log-row { display: grid; grid-template-columns: 110px 20px 1fr; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--line); align-items: baseline; }
+  .hmi .log-row:first-child { border-top: 0; }
+  .hmi .log-row .t { font-size: 12px; color: var(--muted); }
+  .hmi .log-row b { font-weight: 500; }
+  .hmi .log-row span.d { color: var(--ink2); font-size: 14px; display: block; }
+  .hmi .parts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .hmi .part { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .hmi .part img { aspect-ratio: 1; object-fit: cover; width: 100%; }
+  .hmi .part div { padding: 8px 10px; font-size: 11px; color: var(--muted); }
+  .hmi .contact { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .hmi .mail { font-size: 24px; color: var(--ink); text-decoration: underline; text-underline-offset: 6px; text-decoration-color: var(--acc); margin-right: 16px; }
+
+  /* ================= B. Sketchbook ================= */
+        background-image: radial-gradient(rgba(0,0,0,.035) 1px, transparent 1px); background-size: 4px 4px; color: var(--ink); padding-bottom: 64px; }
+
+  @media (max-width: 860px) {
+    .hmi .hero { grid-template-columns: 1fr; }
+    .hmi .stations { grid-template-columns: 1fr; }
+    .hmi .parts { grid-template-columns: repeat(2, 1fr); }
+    .hmi header nav { display: none; }
+  }
+</style>
+</head>
+<body>
+<!-- Richting A uit het ontwerpproces (1 dec 2026): de home als HMI-bedieningspaneel. Statische mockup met echte inhoud. -->
+<!-- ============================ A. HMI-mix ============================ -->
+<section class="mock hmi on" id="hmi">
+  <header>
+    <span class="brand">Kayn Gheyskens</span>
+    <nav style="display:flex;gap:8px">
+      <a class="fkey" href="#"><b>F1</b>Projects</a>
+      <a class="fkey" href="#"><b>F2</b>About</a>
+      <a class="fkey" href="#"><b>F3</b>CV</a>
+      <a class="fkey" href="#"><b>F4</b>Contact</a>
+    </nav>
+    <button class="lampbtn" aria-label="Lights"></button>
+  </header>
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <h1>Kayn Gheyskens</h1>
+        <p class="lead">Creations, either in code, on paper, in 3D or in the kitchen.</p>
+        <p>Applied Computer Science student at Thomas More Geel. I started in electromechanics, programming Siemens PLCs and HMI screens. Now I build applications and websites in different frameworks.</p>
+        <div style="display:flex;gap:12px;margin-top:24px">
+          <a class="fkey" href="#" style="background:var(--acc);color:#101828"><b style="color:#101828">F1</b>See my projects</a>
+          <a class="fkey" href="#"><b>F4</b>Contact</a>
+        </div>
+      </div>
+      <div class="proc">
+        <div class="proc-bar mono"><span>PROCESS · PORSCHE 911 · 1:20</span><span class="run">● RUN</span></div>
+        <img src="images/story/car-cutout.webp" alt="My 3D-printed Porsche">
+        <div class="proc-status mono">
+          <span><i class="dot"></i>PRINT 269/269</span>
+          <span><i class="dot"></i>LED-F ON</span>
+          <span><i class="dot"></i>LED-R ON</span>
+          <span><i class="dot warn"></i>BAT 4.5 V</span>
+        </div>
+      </div>
+    </div>
+
+    <h2>Stations <small>3 / 8 · ALL PROJECTS →</small></h2>
+    <div class="stations">
+      <div class="station"><div class="top mono"><span>ST-01</span><span><i class="dot"></i>LIVE</span></div><img src="images/gamescope/3.jpg" alt=""><div class="body"><h3>GameScope</h3><p>Game review platform with 280+ games via the RAWG API.</p><div class="tags mono">ROLE: SOLO · LARAVEL · LIVEWIRE</div></div></div>
+      <div class="station"><div class="top mono"><span>ST-02</span><span><i class="dot"></i>IN PRODUCTION</span></div><img src="images/plc/2.jpg" alt=""><div class="body"><h3>PLC Screen System</h3><p>A bag-filling machine at DCM moved to a new Siemens PLC.</p><div class="tags mono">ROLE: TEAM OF 2 · TIA V17 · HMI</div></div></div>
+      <div class="station"><div class="top mono"><span>ST-03</span><span><i class="dot"></i>LIVE</span></div><img src="images/kvvrauw/3.jpg" alt=""><div class="body"><h3>KVV Rauw</h3><p>Web app for a football club in Mol.</p><div class="tags mono">ROLE: TEAM · LARAVEL · MYSQL</div></div></div>
+    </div>
+
+    <h2>Event log <small>MY STORY</small></h2>
+    <div class="log">
+      <div class="log-row"><span class="t mono">2018-09</span><i class="dot"></i><div><b>Electromechanics, Githo Nijlen</b><span class="d">Electronics-ICT, first Siemens PLCs in TIA Portal V17.</span></div></div>
+      <div class="log-row"><span class="t mono">2024</span><i class="dot"></i><div><b>Internship at DCM</b><span class="d">HMI design and migration of a bag-filling machine to a new PLC.</span></div></div>
+      <div class="log-row"><span class="t mono">2024-09</span><i class="dot"></i><div><b>Applied Computer Science, Thomas More Geel</b><span class="d">Laravel, React, .NET, team projects with real clients.</span></div></div>
+      <div class="log-row"><span class="t mono">2027-03</span><i class="dot warn"></i><div><b>Internship at Thermal Focus</b><span class="d">Planned. [CHECK]</span></div></div>
+    </div>
+
+    <h2>Off the line <small>MADE BY HAND</small></h2>
+    <div class="parts">
+      <div class="part"><img src="images/monsterbook/3.jpg" alt=""><div class="mono">DRAWING · MONSTER BOOK</div></div>
+      <div class="part"><img src="images/mural/1.jpg" alt=""><div class="mono">PAINT · MURAL</div></div>
+      <div class="part"><img src="images/hobbies/placeholder-8.jpg" alt=""><div class="mono">PAINT · MINIATURES</div></div>
+      <div class="part"><img src="images/hobbies/placeholder-1.jpg" alt=""><div class="mono">BAKE · BROWNIES</div></div>
+      <div class="part"><img src="images/food/tiramisu.jpeg" alt=""><div class="mono">BAKE · TIRAMISU</div></div>
+    </div>
+
+    <h2>Contact <small>F4</small></h2>
+    <div class="contact">
+      <a class="mail" href="#">gheyskens.kayn@gmail.com</a>
+      <a class="fkey" href="#">LinkedIn</a><a class="fkey" href="#">GitHub</a><a class="fkey" href="#">CV (PDF)</a>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

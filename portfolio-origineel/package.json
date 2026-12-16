@@ -1,0 +1,15 @@
+{
+  "name": "portfolio-static",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static portfolio site (PHP + static assets)",
+  "scripts": {
+    "start": "php -S localhost:8000 -t .",
+    "build": "echo \"No build step configured for this project.\""
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.2.1",
+    "sharp": "^0.34.5",
+    "tailwindcss": "^4.2.1"
+  }
+}

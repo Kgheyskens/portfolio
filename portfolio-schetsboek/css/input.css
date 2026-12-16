@@ -1,0 +1,514 @@
+@import "tailwindcss";
+/* All raw values (colours, sizes, fonts) live in tokens.css. This file only uses their names. */
+@import "./tokens.css";
+
+/* Everything you can click shows the hand (Tailwind v4 gives buttons the arrow by default) */
+@layer base {
+  button, [role="button"], summary, select, label[for],
+  input[type="checkbox"], input[type="radio"], input[type="submit"], input[type="button"], input[type="reset"] { cursor: pointer; }
+  button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
+}
+
+@source "../**/*.php";
+@source "../js/*.js";
+
+/* Use class-based dark mode (.dark on <html>) instead of media query */
+@variant dark (&:where(.dark, .dark *));
+
+/* Native smooth cross-fade between full-page navigations (Chromium 126+). */
+@view-transition {
+  navigation: auto;
+}
+
+/* =============================================
+   Base
+   ============================================= */
+/* site header: a solid strip, so the links are always easy to reach */
+.kg-nav { background: var(--kg-surface); border-bottom: var(--border-hair) solid var(--kg-line); box-shadow: var(--shadow-nav); }
+/* phones: the bottom tab bar stays above the home indicator */
+.bottom-nav { padding-bottom: env(safe-area-inset-bottom, 0); }
+
+[x-cloak] { display: none !important; }
+
+/* the gears from my CV, as a layer under the paper (js/gears.js builds them).
+   Each gear is its own svg, so turning one is only a transform: no repaint while scrolling. */
+.kg-gears { position: fixed; inset: 0; z-index: -10; pointer-events: none; overflow: hidden; }
+.kg-gear { position: absolute; overflow: visible; will-change: transform; }
+.kg-gear path { fill: none; stroke: var(--kg-gear-page); stroke-width: var(--border-pencil); stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.kg-gears.is-home .kg-gear path { stroke: var(--kg-gear-home); stroke-width: var(--border-pen); }
+/* drawn in once when the page opens, like the photos */
+.kg-gear path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: kg-gear-draw 1800ms ease-out forwards; animation-delay: inherit; }
+@keyframes kg-gear-draw { to { stroke-dashoffset: 0; } }
+
+/* the coloured cluster in the header */
+.kg-cogs { width: var(--size-cogs); height: var(--size-cogs); flex: none; overflow: visible; }
+.kg-cogs path { fill: none; stroke-width: var(--border-pencil); stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.kg-cog-1 path { stroke: var(--kg-cog-1); } .kg-cog-2 path { stroke: var(--kg-cog-2); } .kg-cog-3 path { stroke: var(--kg-cog-3); }
+
+/* my KG monogram, inked: one mask, the colour follows the theme (ink by day, cream at night) */
+.kg-logo { display: block; flex: none; background: var(--kg-ink); -webkit-mask: url("../images/logo-mark.png") center / contain no-repeat; mask: url("../images/logo-mark.png") center / contain no-repeat; }
+
+/* paper: a fine dot texture */
+body.kg-paper { overflow-x: clip; background-color: var(--kg-page); background-image: radial-gradient(var(--kg-dot) var(--border-hair), transparent var(--border-hair)); background-size: var(--size-dot) var(--size-dot); color: var(--kg-ink); }
+
+/* Light/dark: a 600 ms cross-fade of the whole page (js/lights.js, View Transitions) */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 600ms; animation-timing-function: ease-in-out; }
+.kg-toggle .kg-icon-moon { display: none; }
+html[data-theme="light"] .kg-toggle .kg-icon-moon { display: block; }
+html[data-theme="light"] .kg-toggle .kg-icon-sun { display: none; }
+
+/* every focusable thing shows the same ring */
+.kg-focus:focus-visible,
+.kg-btn:focus-visible, .kg-chip:focus-visible, .kg-tab:focus-visible, .kg-jump:focus-visible,
+.kg-link-btn:focus-visible, .kg-lang-btn:focus-visible, .kg-lang-item:focus-visible, .kg-clip-btn:focus-visible {
+  outline: var(--focus-ring) solid var(--kg-action); outline-offset: var(--focus-offset);
+}
+
+/* =============================================
+   Type
+   ============================================= */
+/* handwritten heading */
+.kg-h { font-family: var(--font-hand); font-weight: 700; font-size: var(--text-hand-2xl); line-height: var(--text-hand-2xl--line-height); }
+/* no marking on words: headings carry the handwriting, body words stay plain */
+.kg-h u, .kg-mark { text-decoration: none; background: none; }
+.kg-note { font-family: var(--font-hand); color: var(--kg-pencil); font-size: var(--text-hand-m); line-height: 1.1; }
+
+/* =============================================
+   Buttons and links
+   ============================================= */
+/* buttons drawn with a pen: slightly uneven corners */
+.kg-btn { display: inline-flex; align-items: center; gap: --spacing(2); min-height: var(--size-tap); padding: 0 --spacing(4.5); border: var(--border-pen) solid var(--kg-ink); border-radius: var(--radius-pen); color: var(--kg-ink); background: var(--kg-surface); font-weight: 500; text-decoration: none; }
+.kg-btn-ink { background: var(--kg-ink); color: var(--kg-page); }
+.kg-btn[aria-disabled="true"], .kg-btn:disabled { opacity: .6; border-style: dashed; cursor: not-allowed; transform: none; }
+
+/* filter chips (e.g. /creations) */
+.kg-chip { display: inline-flex; align-items: center; min-height: var(--size-tap); padding: 0 --spacing(3.5); font-family: var(--font-hand); font-size: var(--text-hand-l); color: var(--kg-ink-2); border: 0; border-bottom: var(--border-pen) solid transparent; cursor: pointer; background: none; }
+.kg-chip:hover { color: var(--kg-ink); }
+.kg-chip[aria-pressed="true"] { color: var(--kg-ink); border-bottom-color: var(--kg-red); }
+
+/* text button in handwriting (e.g. "print it again") */
+.kg-link-btn { display: inline-flex; align-items: center; gap: --spacing(1.5); min-height: var(--size-tap); padding: 0 --spacing(1); font-family: var(--font-hand); font-size: var(--text-hand-m); color: var(--kg-action); background: none; border: 0; cursor: pointer; }
+.kg-link-btn:hover { text-decoration: underline; text-underline-offset: --spacing(1); }
+
+/* jump links (e.g. /hobbies): paper tags that clearly go somewhere */
+.kg-jump { display: inline-flex; align-items: center; gap: --spacing(2); min-height: var(--size-tap); padding: 0 --spacing(4); font-family: var(--font-hand); font-size: var(--text-hand-m); color: var(--kg-ink); background: var(--kg-surface); border: var(--border-pen) solid var(--kg-ink); border-radius: var(--radius-pen); text-decoration: none; transition: transform 150ms ease-out; }
+.kg-more { display: inline-flex; align-items: center; gap: --spacing(1.5); min-height: var(--size-tap); font-family: var(--font-hand); font-size: var(--text-hand-m); color: var(--kg-action); text-decoration: underline; text-underline-offset: --spacing(1); }
+.kg-more span { transition: transform 150ms ease-out; }
+.kg-more:hover span { transform: translateX(var(--size-dot)); }
+
+/* on hover a second pencil outline is drawn and the inside gets hatched */
+.kg-btn, .kg-jump { position: relative; isolation: isolate; }
+.kg-btn::before, .kg-jump::before { content: ""; position: absolute; inset: --spacing(-1) --spacing(-0.75) --spacing(-0.75) --spacing(-1.25); border: var(--border-pencil) solid var(--kg-ink); border-radius: var(--radius-pen-alt); transform: rotate(-1.2deg); clip-path: inset(0 100% 0 0); transition: clip-path 380ms ease-out; pointer-events: none; }
+.kg-btn::after, .kg-jump::after { content: ""; position: absolute; inset: --spacing(0.75); z-index: -1; border-radius: inherit; background: repeating-linear-gradient(-55deg, color-mix(in srgb, var(--kg-ink) 16%, transparent) 0 var(--border-hair), transparent var(--border-hair) --spacing(1.25)); clip-path: inset(0 100% 0 0); transition: clip-path 420ms ease-out 80ms; pointer-events: none; }
+.kg-btn-ink::after { background: repeating-linear-gradient(-55deg, color-mix(in srgb, var(--kg-page) 22%, transparent) 0 var(--border-hair), transparent var(--border-hair) --spacing(1.25)); }
+.kg-btn:hover::before, .kg-btn:hover::after, .kg-jump:hover::before, .kg-jump:hover::after,
+.kg-btn:focus-visible::before, .kg-jump:focus-visible::before { clip-path: inset(0 0 0 0); }
+.kg-btn[aria-disabled="true"]::before, .kg-btn[aria-disabled="true"]::after,
+.kg-btn:disabled::before, .kg-btn:disabled::after { display: none; }
+
+/* =============================================
+   Paper: sheets, tape, polaroids, sticky notes
+   ============================================= */
+.kg-sheet { position: relative; background: var(--kg-surface); border: var(--border-hair) solid var(--kg-line); box-shadow: var(--shadow-sheet); }
+/* masking tape: torn ends, paper fibres, a soft sheen, and the page shows through it */
+.kg-tape { position: absolute; top: --spacing(-3); left: 50%; width: var(--size-tape-w); height: var(--size-tape-h); margin-left: calc(var(--size-tape-w) / -2); z-index: 2; transform: rotate(-4deg); filter: var(--shadow-tape); mix-blend-mode: var(--kg-tape-blend); pointer-events: none; }
+.kg-tape::before { content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(180deg, var(--kg-tape-sheen), transparent 40%, var(--kg-tape-dip)),
+    repeating-linear-gradient(90deg, var(--kg-tape-fibre) 0 --spacing(0.5), transparent --spacing(0.5) --spacing(1.25)),
+    var(--kg-tape);
+  clip-path: polygon(0% 8%, 3% 0%, 6% 10%, 4% 22%, 7% 35%, 3% 50%, 6% 64%, 2% 78%, 5% 90%, 2% 100%, 97% 100%, 99% 88%, 95% 76%, 98% 62%, 94% 48%, 97% 34%, 95% 20%, 99% 9%, 96% 0%); }
+/* every second card gets its tape at a different angle, so they do not all look stamped */
+.kg-tilt-r > .kg-tape { transform: rotate(3deg); margin-left: calc(var(--size-tape-w) / -2 + var(--move-m)); }
+.kg-tilt-l { transform: rotate(-0.6deg); } .kg-tilt-r { transform: rotate(0.7deg); }
+.kg-field { margin-top: --spacing(2); }
+.kg-field b { display: block; font-family: var(--font-hand); font-size: var(--text-hand-s); color: var(--kg-muted); font-weight: 700; margin-right: --spacing(1.5); }
+
+/* linked cards: a pencil outline is drawn around the card on hover (the card itself does not move) */
+a.kg-sheet::before { content: ""; position: absolute; inset: --spacing(-1.75) --spacing(-1.5) --spacing(-1.5) --spacing(-2); border: var(--border-pencil) solid var(--kg-ink); border-radius: var(--radius-sketch); transform: rotate(-0.4deg); clip-path: inset(0 100% 100% 0); transition: clip-path 450ms ease-out; pointer-events: none; }
+a.kg-sheet:hover::before, a.kg-sheet:focus-visible::before { clip-path: inset(0 0 0 0); }
+a.kg-sheet:focus-visible { outline: none; }
+a.kg-sheet h2, a.kg-sheet h3 { transition: color 150ms ease-out; }
+a.kg-sheet:hover h2, a.kg-sheet:hover h3, a.kg-sheet:focus-visible h2, a.kg-sheet:focus-visible h3 { color: var(--kg-action); }
+
+/* polaroid */
+.kg-pola { background: var(--kg-paper); padding: --spacing(2) --spacing(2) 0; box-shadow: var(--shadow-pola); margin: 0; transition: transform 220ms ease-out, box-shadow 220ms ease-out; }
+.kg-pola:nth-child(odd) { transform: rotate(-1.5deg); } .kg-pola:nth-child(even) { transform: rotate(1.2deg); }
+.kg-pola figcaption { font-family: var(--font-hand); font-size: var(--text-hand-s); text-align: center; padding: --spacing(1) --spacing(1) --spacing(2); color: var(--kg-paper-ink); }
+.kg-pola .kg-note { color: var(--kg-paper-note); }
+/* polaroids that open a photo: straighten and lift a bit */
+.kg-pola:has(img:not([data-no-zoom])):hover { transform: rotate(0deg) translateY(calc(var(--move-s) * -1)); box-shadow: var(--shadow-pola-lift); }
+
+/* /hobbies: a sticky note with text, stuck over the edge of a photo */
+.kg-sticky { padding: --spacing(6) --spacing(5.5) --spacing(7); background: var(--kg-sticky); color: var(--kg-sticky-ink); box-shadow: var(--shadow-sticky); transform: rotate(1.5deg); }
+
+/* columns of plain notes, split by dashed pencil lines (e.g. About · Off the clock) */
+.kg-columns > * + * { border-top: var(--border-pen) dashed var(--kg-line); padding-top: --spacing(8); }
+@variant md {
+  .kg-columns > * + * { border-top: 0; padding-top: 0; border-left: var(--border-pen) dashed var(--kg-line); padding-left: --spacing(8); }
+}
+
+/* project page: facts with a clear label above each value */
+.kg-facts { display: grid; gap: --spacing(3.5); }
+.kg-facts dt { font-family: var(--font-hand); font-size: var(--text-hand-s); font-weight: 700; color: var(--kg-muted); line-height: 1.1; }
+.kg-facts dd { margin: --spacing(0.5) 0 0; color: var(--kg-ink-2); line-height: 1.55; }
+
+/* project page: tools in "Built with". A tool that more projects use links to /projects?tool=... */
+.kg-tools { display: flex; flex-wrap: wrap; gap: 0 --spacing(1); }
+.kg-tools > * + *::before { content: "·"; margin-right: --spacing(1); color: var(--kg-muted); text-decoration: none; display: inline-block; }
+.kg-tools a { color: var(--kg-ink); text-decoration: underline dashed var(--kg-muted); text-underline-offset: --spacing(1); }
+.kg-tools a:hover, .kg-tools a:focus-visible { color: var(--kg-action); text-decoration-style: solid; text-decoration-color: currentColor; }
+
+/* /projects?tool=php: which tool is filtered, and the way back to all projects */
+.kg-tool-note { display: flex; flex-wrap: wrap; align-items: baseline; gap: --spacing(2) --spacing(6); }
+
+/* project page: "the story continues" + a pencil arrow under the photos. Sticky, so on a small screen it waits at the bottom; it fades once the story is in view */
+.kg-cue { display: none; position: sticky; bottom: calc(var(--size-tap) + --spacing(6) + env(safe-area-inset-bottom, calc(var(--spacing) * 0))); z-index: 40; width: fit-content; margin: --spacing(6) auto 0;
+  align-items: center; gap: --spacing(1.5); min-height: var(--size-tap); padding: 0 --spacing(4);
+  font-family: var(--font-hand); font-size: var(--text-hand-l); color: var(--kg-pencil); text-decoration: none; white-space: nowrap;
+  background: color-mix(in srgb, var(--kg-page) 90%, transparent); border-radius: var(--radius-pen);
+  transition: opacity 300ms ease-out, translate 300ms ease-out; }
+.js .kg-cue { display: flex; }
+.kg-cue svg { width: --spacing(5); height: --spacing(8); animation: kg-nudge 1.6s ease-in-out infinite; }
+.kg-cue.is-gone { opacity: 0; translate: 0 var(--move-m); pointer-events: none; }
+@keyframes kg-nudge { 50% { transform: translateY(var(--move-m)); } }
+@variant lg { .kg-cue { bottom: --spacing(3); } }
+
+/* CV skills: a plain list per kind. A skill that projects use links to /projects?tool=...
+   and, on hover or focus, small polaroids of those projects slide out next to its name. */
+.kg-skills { columns: 2 --spacing(80); column-gap: --spacing(16); }
+.kg-skills > section { break-inside: avoid; margin-bottom: --spacing(10); }
+.kg-skills ul { list-style: none; margin: 0; padding: 0; }
+.kg-skill { position: relative; border-bottom: var(--border-pencil) dashed var(--kg-line); }
+.kg-skill > a, .kg-skill > span { display: flex; align-items: center; gap: --spacing(3); min-height: var(--size-tap); color: var(--kg-ink); text-decoration: none; }
+.kg-skill > span { color: var(--kg-muted); }
+.kg-skill > a:hover, .kg-skill > a:focus-visible { color: var(--kg-action); }
+.kg-skill-name { position: relative; }
+.kg-skill-n { margin-left: auto; font-family: var(--font-hand); font-size: var(--text-hand-s); color: var(--kg-muted); white-space: nowrap; }
+.kg-skill > a:hover .kg-skill-n, .kg-skill > a:focus-visible .kg-skill-n { color: var(--kg-action); }
+.kg-peek { display: none; position: absolute; left: calc(100% + --spacing(10)); top: 50%; z-index: 5; pointer-events: none; }
+.kg-peek i { display: block; flex: none; width: --spacing(28); padding: --spacing(1) --spacing(1) --spacing(3.5); margin-left: --spacing(-7); background: var(--kg-paper); box-shadow: var(--shadow-pola); opacity: 0; transform: translateY(-30%) scale(.7); transition: opacity 200ms ease-out, transform 350ms cubic-bezier(.3,1.5,.5,1); }
+.kg-peek i:first-child { margin-left: 0; }
+.kg-peek img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.kg-skill > a:hover .kg-peek i, .kg-skill > a:focus-visible .kg-peek i { opacity: 1; }
+.kg-skill > a:hover .kg-peek i:nth-child(1), .kg-skill > a:focus-visible .kg-peek i:nth-child(1) { transform: translateY(-50%) rotate(-7deg); }
+.kg-skill > a:hover .kg-peek i:nth-child(2), .kg-skill > a:focus-visible .kg-peek i:nth-child(2) { transform: translateY(-56%) rotate(4deg); transition-delay: 40ms; }
+.kg-skill > a:hover .kg-peek i:nth-child(3), .kg-skill > a:focus-visible .kg-peek i:nth-child(3) { transform: translateY(-46%) rotate(-2deg); transition-delay: 80ms; }
+.kg-skill > a:hover .kg-peek i:nth-child(4), .kg-skill > a:focus-visible .kg-peek i:nth-child(4) { transform: translateY(-52%) rotate(8deg); transition-delay: 120ms; }
+/* only with a mouse and enough room: on a phone the tap simply opens the projects */
+@media (hover: hover) { @variant sm { .kg-peek { display: flex; } } }
+
+/* empty state: a dashed frame with a pencil note ("nothing here yet") */
+.kg-empty { display: grid; place-items: center; gap: --spacing(3); padding: --spacing(8) --spacing(4); text-align: center; border: var(--border-pen) dashed var(--kg-line); color: var(--kg-muted); }
+
+/* =============================================
+   Timeline (CV, About)
+   ============================================= */
+.kg-timeline { position: relative; padding-left: --spacing(9); list-style: none; margin: 0; }
+.kg-timeline::before { content: ""; position: absolute; left: --spacing(2.5); top: --spacing(2); bottom: --spacing(2); border-left: var(--border-pen) dashed var(--kg-muted); }
+.kg-timeline > li { position: relative; }
+.kg-timeline > li::before { content: ""; position: absolute; left: --spacing(-8.25); top: --spacing(2); width: --spacing(3.5); height: --spacing(3.5); border: var(--border-pen) solid var(--kg-ink); border-radius: 50%; background: var(--kg-page); }
+/* detail lines under a timeline entry: a quiet dash, no bullets */
+.kg-details { list-style: none; margin: --spacing(2) 0 0; padding: 0; }
+.kg-details li { position: relative; padding-left: --spacing(4.5); color: var(--kg-ink-2); }
+.kg-details li + li { margin-top: --spacing(1); }
+.kg-details li::before { content: "–"; position: absolute; left: 0; color: var(--kg-muted); }
+.kg-year { font-family: var(--font-hand); font-size: var(--text-hand-xl); font-weight: 700; color: var(--kg-red); line-height: 1; }
+
+/* About · My story: written while you scroll (js/sketch.js initWrite) */
+.kg-timeline.is-writing::before { transform-origin: 50% 0; transform: scaleY(var(--kg-progress, 0)); }
+/* timelines that are written while scrolling: the line is a rack, and a gear rolls down it (js/gears.js) */
+.kg-timeline.is-geared::before { display: none; }
+/* room on the left for the gear (also without js, so nothing shifts when it loads) */
+.kg-timeline[data-write] { padding-left: --spacing(16); }
+.kg-timeline[data-write]::before { left: --spacing(9.5); }
+.kg-rack { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; }
+.kg-rack path { stroke-width: var(--border-pencil); stroke-linecap: round; stroke-linejoin: round; }
+.kg-rack > path { fill: none; }
+.kg-rack-ghost { stroke: var(--kg-line); }
+.kg-rack-ink { stroke: var(--kg-muted); }
+.kg-rack g path { fill-rule: evenodd; stroke-linejoin: round; }
+.kg-pinion-body { stroke: var(--kg-steel-edge); }
+.kg-pinion-rusty { stroke: var(--kg-rust-edge); }
+.kg-pinion-axle { fill: var(--kg-steel-edge); stroke: none; }
+.kg-pinion-axle.is-rusty { fill: var(--kg-rust-edge); }
+.kg-rust-spot { fill: var(--kg-rust-spot); stroke: none; opacity: .55; }
+.kg-rust-flake { fill: var(--kg-rust-flake); stroke: none; opacity: .7; }
+.kg-steel-a { stop-color: var(--kg-steel-1); } .kg-steel-b { stop-color: var(--kg-steel-2); }
+.kg-rust-a { stop-color: var(--kg-rust-1); } .kg-rust-b { stop-color: var(--kg-rust-2); }
+
+.kg-timeline.is-writing > li::before { transform: scale(0); transition: transform 300ms cubic-bezier(.3,1.6,.5,1); }
+.kg-timeline.is-writing > li .kg-year { clip-path: inset(0 100% 0 0); transition: clip-path 550ms ease-out 100ms; }
+.kg-timeline.is-writing > li.is-written::before { transform: scale(1); }
+.kg-timeline.is-writing > li.is-written .kg-year { clip-path: inset(0 0 0 0); }
+.kg-type-rest { visibility: hidden; }
+.kg-caret { display: inline-block; width: var(--border-pen); height: 1.05em; margin: 0 var(--border-hair) -0.15em; background: var(--kg-red); animation: kg-blink 900ms steps(1) infinite; }
+@keyframes kg-blink { 50% { opacity: 0; } }
+
+/* =============================================
+   Images that draw themselves (includes/projects.php sketch_img, js/sketch.js):
+   1. the pencil frame is drawn, 2. a grey pencil version is hatched in diagonally, 3. colour fills in
+   ============================================= */
+.kg-draw { position: relative; margin: 0; }
+.kg-draw img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.kg-draw::after { content: ""; position: absolute; inset: --spacing(-1.25); border: var(--border-pencil) solid var(--kg-ink); border-radius: var(--radius-frame); pointer-events: none; clip-path: inset(0 100% 100% 0); }
+.no-js .kg-draw::after, .kg-draw.is-done::after { clip-path: none; }
+.js .kg-draw img { opacity: 0; }
+.js .kg-draw.is-drawn img {
+  animation: kg-sketch 2200ms ease-out forwards;
+  -webkit-mask-image: linear-gradient(115deg, black 0 40%, transparent 60%);
+  mask-image: linear-gradient(115deg, black 0 40%, transparent 60%);
+  -webkit-mask-size: 300% 100%; mask-size: 300% 100%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+}
+.js .kg-draw.is-drawn::after { animation: kg-frame 1000ms ease-out forwards; }
+.js .kg-draw.is-done img { -webkit-mask-image: none; mask-image: none; }
+@keyframes kg-frame { 45% { clip-path: inset(0 0 100% 0); } 100% { clip-path: inset(0 0 0 0); } }
+@keyframes kg-sketch {
+  0%   { opacity: 1; filter: grayscale(1) contrast(1.7) brightness(1.2); -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+  55%  { opacity: 1; filter: grayscale(1) contrast(1.7) brightness(1.2); -webkit-mask-position: 0 0; mask-position: 0 0; }
+  100% { opacity: 1; filter: none; -webkit-mask-position: 0 0; mask-position: 0 0; }
+}
+
+/* =============================================
+   Home
+   ============================================= */
+/* the car prints itself on the page */
+.kg-stage { position: relative; aspect-ratio: 4 / 3; width: 100%; }
+.kg-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
+.kg-stage .kg-loading { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-hand); font-size: var(--text-hand-l); color: var(--kg-muted); }
+.kg-stage-error { position: absolute; inset: 0; margin: 0; display: grid; grid-template-rows: 1fr auto; place-items: center; gap: --spacing(2); text-align: center; }
+.kg-stage-error[hidden] { display: none; }
+.kg-stage-error img { max-width: 100%; max-height: 100%; height: auto; object-fit: contain; }
+.kg-layer { font-family: var(--font-hand); font-size: var(--text-hand-s); color: var(--kg-muted); font-variant-numeric: tabular-nums; transition: opacity 300ms ease-out; }
+.kg-callouts { position: absolute; inset: 0; pointer-events: none; }
+.kg-callouts svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.kg-callouts path { fill: none; stroke: var(--kg-pencil); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.kg-callouts path.is-on { stroke-dashoffset: 0; transition: stroke-dashoffset 600ms ease-out; }
+.kg-callout { position: absolute; font-family: var(--font-hand); font-size: var(--text-hand-m); color: var(--kg-pencil); line-height: 1.05; white-space: nowrap; opacity: 0; transition: opacity 400ms ease-out; }
+.kg-callout.is-on { opacity: 1; }
+@variant max-sm { .kg-callout[data-mobile="off"] { display: none; } .kg-callout { font-size: var(--text-hand-xs); } }
+.dark .kg-lamp-word { color: var(--kg-lamp); text-shadow: 0 0 --spacing(3.5) var(--kg-lamp-glow); }
+
+/* the two "doors" on the home: notebook tabs */
+.kg-tab { position: relative; display: block; padding: --spacing(8) --spacing(6) --spacing(6); text-decoration: none; color: var(--kg-ink); background: var(--kg-surface); border: var(--border-hair) solid var(--kg-line); transition: transform 150ms ease-out; }
+.kg-tab::before { content: attr(data-tab); position: absolute; top: --spacing(-5); left: --spacing(6); padding: --spacing(0.5) --spacing(4); font-family: var(--font-hand); font-size: var(--text-hand-m); font-weight: 700; background: var(--kg-tab-bg, var(--kg-marker)); border: var(--border-hair) solid var(--kg-line); border-bottom: 0; border-radius: var(--radius-tab); color: var(--kg-ink); }
+.kg-tab:hover { transform: translateY(calc(var(--move-s) * -1)) rotate(-0.4deg); }
+
+/* my portrait, sketched straight onto the page (js/portrait.js): a light, slightly uneven oval */
+.kg-me { position: relative; display: block; width: var(--size-portrait); padding: 0; background: none; border: 0; cursor: pointer; }
+@variant sm { .kg-me { width: var(--size-portrait-sm); } }
+.kg-me:focus-visible { outline: var(--focus-ring) solid var(--kg-action); outline-offset: --spacing(2); border-radius: 50%; }
+.kg-me-frame { position: relative; z-index: 1; display: block; aspect-ratio: 800 / 871; overflow: hidden; background: var(--kg-portrait); border-radius: var(--radius-portrait); }
+/* a ring of pencil hatching around the oval, fading outwards (drawn by js/portrait.js) */
+.kg-me-halo { position: absolute; left: --spacing(-5); top: --spacing(-5); width: calc(100% + --spacing(10)); height: calc(100% + --spacing(10)); z-index: 0; pointer-events: none; }
+.kg-me-frame img, .kg-me-frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* The sketch is revealed by a soft-edged wipe: .kg-me-wipe slides down while the canvas inside
+   slides up by the same amount, so the drawing stays put and only the edge moves. */
+.kg-me-wipe { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% + var(--wipe-edge)); overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, black calc(100% - var(--wipe-edge)), transparent);
+  mask-image: linear-gradient(to bottom, black calc(100% - var(--wipe-edge)), transparent);
+  will-change: transform; }
+.kg-me-frame .kg-me-wipe canvas { bottom: auto; height: calc(100% - var(--wipe-edge)); will-change: transform; }
+/* sketch -> photo: the photo fades in over the pencil, then the pencil fades away */
+.kg-me-frame img { transition: opacity 700ms ease-out; }
+.js .kg-me-frame img { opacity: 0; }
+.js .kg-me.is-color img { opacity: 1; }
+.kg-me.is-color .kg-me-wipe { opacity: 0; transition: opacity 500ms ease-out 400ms; }
+
+/* playing with the car */
+.kg-car-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: --spacing(1) --spacing(4); margin-top: --spacing(1); }
+.kg-car-tools[hidden] { display: none; }
+.kg-pops { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.kg-pop { position: absolute; font-family: var(--font-hand); font-weight: 700; font-size: var(--text-hand-xl); color: var(--kg-pencil); white-space: nowrap; transform: translate(-50%, -50%); animation: kg-pop 1100ms ease-out forwards; }
+.kg-pop.is-heart { color: var(--kg-red); font-size: var(--text-hand-m); }
+@keyframes kg-pop {
+  0%   { opacity: 0; transform: translate(-50%, -30%) rotate(var(--r)) scale(.6); }
+  20%  { opacity: 1; transform: translate(-50%, -80%) rotate(var(--r)) scale(1.05); }
+  100% { opacity: 0; transform: translate(-50%, -260%) rotate(var(--r)) scale(1); }
+}
+
+/* =============================================
+   /hobbies
+   ============================================= */
+/* a pile of polaroids. Three in view (data-pos 0..2), the rest wait underneath */
+.kg-pile { display: grid; place-items: center; padding: --spacing(6) 0 --spacing(3); }
+.kg-pile .kg-pola { grid-area: 1 / 1; width: min(var(--size-pola-pile), 42%); padding-bottom: --spacing(7); transition: transform 450ms cubic-bezier(.2,.8,.2,1), opacity 300ms ease-out, box-shadow 220ms ease-out; }
+.kg-pile .kg-pola[data-pos="0"] { transform: translateX(-62%) rotate(-6deg); z-index: 2; }
+.kg-pile .kg-pola[data-pos="1"] { transform: translateY(--spacing(-3.5)) rotate(3deg); z-index: 3; }
+.kg-pile .kg-pola[data-pos="2"] { transform: translateX(62%) translateY(--spacing(2.5)) rotate(-2deg); z-index: 1; }
+.kg-pile .kg-pola:not([data-pos="0"]):not([data-pos="1"]):not([data-pos="2"]) { transform: translateY(--spacing(1.5)) rotate(1deg) scale(.94); opacity: 0; pointer-events: none; z-index: 0; }
+.kg-pile .kg-pola[data-pos="0"]:hover { transform: translateX(-62%) translateY(calc(var(--move-m) * -1)) rotate(0deg) scale(1.04); z-index: 4; }
+.kg-pile .kg-pola[data-pos="1"]:hover { transform: translateY(--spacing(-5.5)) rotate(0deg) scale(1.04); z-index: 4; }
+.kg-pile .kg-pola[data-pos="2"]:hover { transform: translateX(62%) translateY(--spacing(0.5)) rotate(0deg) scale(1.04); z-index: 4; }
+
+/* a short video loop, framed like a print, with a round play/pause button */
+.kg-clip { position: relative; }
+.kg-clip video { display: block; width: 100%; aspect-ratio: 510 / 240; object-fit: cover; border-radius: var(--radius-lg); background: var(--kg-surface); }
+.kg-clip-btn { position: absolute; right: --spacing(2); top: --spacing(2); width: var(--size-tap); height: var(--size-tap); display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--kg-overlay); color: var(--kg-on-overlay); cursor: pointer; transition: background 150ms ease-out; }
+.kg-clip-btn:hover { background: var(--kg-overlay-strong); }
+.kg-clip-btn svg { width: --spacing(5); height: --spacing(5); }
+.kg-clip-pause, .kg-clip.is-playing .kg-clip-play { display: none; }
+.kg-clip.is-playing .kg-clip-pause { display: block; }
+
+/* =============================================
+   Navigation: language, flags
+   ============================================= */
+/* language: one crayon flag, the others on hover */
+.kg-lang-btn { display: inline-flex; align-items: center; gap: --spacing(1.5); min-height: var(--size-tap); padding: 0 --spacing(2); border-radius: var(--radius-lg); background: none; border: 0; cursor: pointer; }
+.kg-lang-caret { transition: transform 150ms ease-out; }
+.kg-lang-btn[aria-expanded="true"] .kg-lang-caret { transform: rotate(180deg); }
+.kg-flag { flex: none; transform: rotate(-3deg); }
+.kg-flag .f-red { fill: var(--flag-red); } .kg-flag .f-blue { fill: var(--flag-blue); } .kg-flag .f-navy { fill: var(--flag-navy); }
+.kg-flag .f-white { fill: var(--flag-white); } .kg-flag .f-black { fill: var(--flag-black); } .kg-flag .f-gold { fill: var(--flag-gold); }
+.kg-flag .s-white { stroke: var(--flag-white); } .kg-flag .s-red { stroke: var(--flag-red); } .kg-flag .s-black { stroke: var(--flag-black); }
+.kg-lang-menu { position: absolute; right: 0; top: 100%; padding-top: --spacing(1); z-index: 60; min-width: --spacing(40); }
+.kg-lang-item { display: flex; align-items: center; gap: --spacing(2.5); min-height: var(--size-tap); padding: 0 --spacing(3); font-size: var(--text-sm); color: var(--kg-ink-2); border-radius: var(--radius-sm); }
+.kg-lang-item:hover { color: var(--kg-ink); background: var(--kg-page); }
+
+/* =============================================
+   Photo carousel (photo_carousel component) and big photo view (js/lightbox.js)
+   ============================================= */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+#global-lightbox { position: fixed; inset: 0; z-index: 10000; background: var(--kg-backdrop); opacity: 0; transition: opacity .2s ease; }
+#global-lightbox.is-open { opacity: 1; }
+#global-lightbox[hidden] { display: none; }
+#global-lightbox .glb-track { position: absolute; inset: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior: contain; outline: none; }
+#global-lightbox .glb-track::-webkit-scrollbar { display: none; }
+#global-lightbox .glb-slide { flex: 0 0 100%; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; display: grid; place-items: center; padding: --spacing(16) --spacing(4) --spacing(18); box-sizing: border-box; }
+@variant sm { #global-lightbox .glb-slide { padding: --spacing(16) --spacing(22) --spacing(20); } }
+#global-lightbox .glb-slide img, #global-lightbox .glb-slide video { width: auto; height: auto; max-width: 100%; max-height: calc(100svh - --spacing(34)); object-fit: contain; border-radius: var(--radius-md); box-shadow: var(--shadow-photo); user-select: none; -webkit-user-drag: none; }
+#global-lightbox .glb-btn { position: absolute; width: var(--size-tap); height: var(--size-tap); display: grid; place-items: center; border-radius: 50%; border: 0; background: var(--kg-glass); color: var(--kg-on-overlay); cursor: pointer; }
+#global-lightbox .glb-btn svg { width: --spacing(6); height: --spacing(6); }
+#global-lightbox .glb-btn:hover { background: var(--kg-glass-hover); }
+#global-lightbox .glb-btn:focus-visible { outline: var(--focus-ring) solid var(--kg-on-overlay); outline-offset: var(--focus-ring); }
+#global-lightbox .glb-btn[disabled] { opacity: .25; cursor: default; }
+#global-lightbox .glb-close { top: --spacing(3); right: --spacing(3); }
+#global-lightbox .glb-prev, #global-lightbox .glb-next { top: 50%; transform: translateY(-50%); }
+#global-lightbox .glb-prev { left: --spacing(3); } #global-lightbox .glb-next { right: --spacing(3); }
+@variant max-sm { #global-lightbox .glb-prev, #global-lightbox .glb-next { top: auto; bottom: --spacing(3); transform: none; } }
+#global-lightbox .glb-caption { position: absolute; left: --spacing(16); right: --spacing(16); bottom: --spacing(4); margin: 0; text-align: center; color: var(--kg-on-backdrop); font-family: var(--font-hand); font-size: var(--text-hand-s); line-height: 1.3; min-height: var(--size-tap); display: flex; align-items: center; justify-content: center; gap: --spacing(3); }
+#global-lightbox .glb-count { font-family: var(--font-sans); font-size: var(--text-xs); line-height: 1; opacity: .7; font-variant-numeric: tabular-nums; }
+/* the clips are small: blow them up to fill the screen, like the photos */
+#global-lightbox .glb-slide video { width: min(100%, var(--container-5xl)); background: var(--kg-video-bg); }
+img[data-zoomable], video[data-zoomable] { cursor: zoom-in; }
+
+/* =============================================
+   Error pages (error.php): the jokes. Each block only matters on its own code.
+   ============================================= */
+.egg-code { position: relative; font-size: var(--egg-code-size); font-weight: 900; line-height: 1; letter-spacing: 0.08em; font-family: var(--font-sans); color: var(--kg-ink); will-change: transform; transform: translate3d(0, 0, 0); }
+.egg-code::before, .egg-code::after { content: attr(data-text); position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
+.egg-code::before { color: var(--egg-glitch-1); left: var(--border-pen); text-shadow: calc(var(--border-pen) * -1) 0 var(--egg-glitch-1); animation: glitch-blue 5s infinite step-end; opacity: 0.75; }
+.egg-code::after { color: var(--egg-glitch-2); left: calc(var(--border-pen) * -1); text-shadow: var(--border-pen) 0 var(--egg-glitch-2); animation: glitch-teal 5s infinite step-end; opacity: 0.75; }
+@keyframes glitch-blue { 0%, 14%, 17%, 44%, 46.5%, 78%, 79%, 100% { clip-path: inset(0 0 0 0); transform: translate3d(0.02em, 0, 0); } 14.1% { clip-path: inset(0% 0 95% 0); transform: translate3d(-0.05em, 0, 0); } 15% { clip-path: inset(40% 0 45% 0); transform: translate3d(0.1em, 0, 0); } 45.1% { clip-path: inset(78% 0 8% 0); transform: translate3d(-0.08em, 0, 0); } }
+@keyframes glitch-teal { 0%, 16%, 18.2%, 46%, 48.2%, 80%, 81%, 100% { clip-path: inset(0 0 0 0); transform: translate3d(-0.02em, 0, 0); } 16.1% { clip-path: inset(5% 0 88% 0); transform: translate3d(0.07em, 0, 0); } 47.1% { clip-path: inset(88% 0 0% 0); transform: translate3d(0.12em, 0, 0); } }
+.egg-unknown { display: inline-flex; align-items: center; min-height: var(--size-tap); margin-top: --spacing(2); }
+.egg-wrap { min-height: calc(100svh - --spacing(40)); }
+
+/* 218 fire */
+.fire-text { color: var(--egg-fire) !important; text-shadow: 0 -0.02em 0.04em var(--egg-fire-1), 0 -0.04em 0.1em var(--egg-fire-2), 0 -0.1em 0.2em var(--egg-fire-3), 0 -0.18em 0.4em var(--egg-fire-4); animation: fire-flicker 0.1s infinite alternate; }
+@keyframes fire-flicker { 0% { transform: translateY(0); } 100% { transform: translateY(-0.01em); } }
+
+/* 404 Star Wars hologram */
+.hologram-text { color: var(--egg-holo) !important; text-shadow: 0 0 0.08em var(--egg-holo-glow), 0 0 0.2em var(--egg-holo-glow-2); animation: holo-flicker 0.15s infinite; position: relative; }
+.dark .hologram-text { color: var(--egg-holo-dark) !important; text-shadow: 0 0 0.08em var(--egg-holo-dark-glow), 0 0 0.2em var(--egg-holo-dark-glow-2); }
+@keyframes holo-flicker { 0%, 100% { opacity: 0.95; transform: skew(0.5deg); } 50% { opacity: 1; transform: skew(-0.5deg); } 30% { opacity: 0.8; } }
+#star-wars-intro { position: fixed; inset: 0; background: var(--egg-sw-dim); z-index: 9999; display: flex; align-items: center; justify-content: center; opacity: 1; transition: opacity 0.8s ease; pointer-events: none; }
+#star-wars-intro.fade-out { opacity: 0; }
+.sw-logo-svg { width: 90%; max-width: var(--container-5xl); height: auto; will-change: transform, opacity; transform: translate3d(0,0,0); animation: sw-recede 4.5s forwards linear; }
+.sw-svg-text { fill: var(--egg-sw-fill); stroke: var(--egg-sw-yellow); stroke-width: var(--border-pen); paint-order: stroke fill; font-family: var(--font-sans); font-size: var(--egg-sw-size); font-weight: 900; text-transform: uppercase; letter-spacing: -0.02em; }
+@keyframes sw-recede { 0% { transform: translate3d(0,0,0) scale(3.5); opacity: 0; } 10% { opacity: 1; } 100% { transform: translate3d(0,0,0) scale(0.1); opacity: 0; } }
+
+/* 711 steam */
+.steam { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.s-i { position: absolute; bottom: --spacing(-12.5); width: --spacing(30); height: --spacing(30); background: var(--egg-steam); border-radius: 50%; filter: blur(--spacing(7.5)); animation: rise 4s infinite ease-out; will-change: transform, opacity; }
+@keyframes rise { 0% { transform: translateY(0) scale(1); opacity: 0; } 20% { opacity: 0.7; } 100% { transform: translateY(-110vh) scale(5); opacity: 0; } }
+
+/* 703 bounce */
+.bored-container { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 50; }
+#bouncing-box { position: absolute; pointer-events: auto; padding: --spacing(5); text-align: center; width: max-content; }
+
+/* small effects per code (data-egg on the page wrapper) */
+[data-egg="700"] .egg-code, [data-egg="701"] .egg-code { animation: sag 4s infinite ease-in-out; }
+@keyframes sag { 50% { transform: translate3d(0, 0.15em, 0) rotate(2deg); } }
+.exist { animation: p-f 6s ease-in-out infinite; }
+@keyframes p-f { 0%, 100% { opacity: 1; filter: blur(0); } 50% { opacity: 0.2; filter: blur(--spacing(1)); } }
+.p-b { width: var(--egg-progress-w); height: --spacing(5); background: var(--egg-bar); border-radius: var(--radius-lg); margin: --spacing(5) auto; overflow: hidden; border: var(--border-hair) solid var(--egg-bar-line); }
+.p-f { width: 0; height: 100%; background: linear-gradient(90deg, var(--egg-glitch-1), var(--egg-glitch-2)); animation: load 10s forwards; }
+@keyframes load { to { width: 100%; } }
+.php-w { position: absolute; background: var(--egg-php-bg); color: var(--egg-php-ink); border: var(--border-hair) solid var(--egg-php-line); padding: --spacing(1.25) --spacing(2.5); font-family: var(--font-mono); font-size: var(--text-xs); animation: php-fl 4s infinite; }
+@keyframes php-fl { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+.coffee-stain { position: absolute; top: 50%; left: 50%; width: 0; height: 0; background: radial-gradient(circle, var(--egg-coffee) 0%, transparent 70%); opacity: 0.4; border-radius: 50%; transform: translate(-50%, -50%); animation: spread 8s forwards; pointer-events: none; }
+@keyframes spread { to { width: 150vmax; height: 150vmax; } }
+[data-egg="719"] .egg-code { animation: shake 0.1s infinite; }
+@keyframes shake { 0% { transform: translate(0.02em, 0.02em); } 50% { transform: translate(-0.02em, -0.02em); } 100% { transform: translate(0.02em, 0.02em); } }
+[data-egg="720"] .egg-code { transform: rotate(180deg); }
+[data-egg="721"] .egg-code { filter: blur(--spacing(1.25)); }
+[data-egg="722"] .egg-code { opacity: 0.05; }
+html:has([data-egg="727"]) body { image-rendering: pixelated; }
+[data-egg="727"] .egg-code { font-family: var(--font-mono) !important; filter: contrast(150%) brightness(120%); text-shadow: 0.04em 0.04em 0 var(--egg-sw-fill); }
+.bin-bg { position: absolute; inset: 0; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--egg-binary); overflow: hidden; pointer-events: none; }
+[data-egg="418"] .egg-code { transform: rotate(15deg); transition: transform 0.5s; }
+[data-egg="418"] .egg-code:hover { transform: rotate(35deg); }
+[data-egg="712"] .msg-text { letter-spacing: -0.06em; filter: blur(var(--border-pen)); opacity: 0.5; }
+[data-egg="724"] #content-wrap { pointer-events: none; filter: grayscale(1); }
+[data-egg="724"] .egg-unknown { pointer-events: auto; }
+html:has([data-egg="725"]) * { font-family: "Comic Sans MS", "Comic Sans", cursive !important; }
+[data-egg="726"] .egg-code, [data-egg="726"] h2, [data-egg="726"] p { color: var(--egg-fixed) !important; }
+[data-egg="726"] .egg-code::before, [data-egg="726"] .egg-code::after { display: none; }
+[data-egg="726"] h2::after { content: " [FIXED]"; font-size: 0.5em; vertical-align: middle; }
+.big-no { position: absolute; font-size: var(--egg-no-size); font-weight: 900; color: var(--egg-no); top: 50%; left: 50%; transform: translate(-50%, -50%) scale(4); opacity: 0; z-index: 5; pointer-events: none; animation: slam 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+@keyframes slam { to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+.dark .big-no { color: var(--egg-no-dark); }
+.alarm-bg { position: absolute; inset: 0; animation: flash 0.4s infinite; pointer-events: none; z-index: 0; opacity: 0.2; }
+@keyframes flash { 0% { background: var(--egg-alarm-1); } 50% { background: var(--egg-alarm-2); } 100% { background: var(--egg-alarm-1); } }
+.loader { width: --spacing(12); height: --spacing(12); border: --spacing(1.25) solid var(--egg-glitch-1); border-bottom-color: transparent; border-radius: 50%; display: inline-block; animation: rot 1s linear infinite; }
+@keyframes rot { to { transform: rotate(360deg); } }
+.egg { font-size: var(--egg-big); display: inline-block; animation: spin 3s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes fall { 0% { transform: translateY(-10vh) rotate(0deg); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(110vh) rotate(360deg); opacity: 0; } }
+
+/* 788 kaboom */
+#timer-display { font-size: var(--egg-big); font-weight: 900; color: var(--egg-no-dark); }
+.particle { position: absolute; pointer-events: none; z-index: 100; border-radius: var(--border-pen); }
+@keyframes explode { to { transform: translate(var(--tx), var(--ty)) rotate(var(--tr)); opacity: 0; } }
+.fly-away { animation: explode 2s forwards ease-out !important; }
+
+/* 777 slot machine */
+.slots-container { background: var(--egg-slot-case); border: --spacing(1) solid var(--egg-slot-gold); border-radius: var(--radius-xl); padding: --spacing(2.5); display: inline-block; box-shadow: 0 0 --spacing(5) var(--egg-slot-glow); margin-bottom: --spacing(8); position: relative; z-index: 10; }
+.slot-row { display: flex; gap: --spacing(1.5); margin-bottom: --spacing(2.5); background: var(--egg-slot-row); padding: --spacing(1.5); border-radius: var(--radius-md); }
+.slot-reel { width: --spacing(11); height: --spacing(11); background: var(--egg-slot-reel); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: var(--text-2xl); overflow: hidden; color: var(--egg-slot-row); }
+.slot-btn { background: linear-gradient(to bottom, var(--egg-slot-btn), var(--egg-slot-btn-2)); color: var(--egg-slot-reel); border: none; min-height: var(--size-tap); padding: 0 --spacing(5); border-radius: calc(var(--size-tap) / 2); font-weight: 900; font-size: var(--text-sm); cursor: pointer; text-transform: uppercase; box-shadow: 0 --spacing(0.75) 0 var(--egg-slot-btn-edge); transition: all 0.1s; position: relative; z-index: 20; }
+.slot-btn:active { transform: translateY(--spacing(0.5)); box-shadow: 0 var(--border-hair) 0 var(--egg-slot-btn-edge); }
+.slot-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.slot-btn:focus-visible { outline: var(--focus-ring) solid var(--egg-slot-gold); outline-offset: var(--focus-offset); }
+.slot-msg { font-weight: 900; height: --spacing(5); margin-top: --spacing(1.5); font-size: var(--text-xs); color: var(--egg-slot-reel); }
+.win-text { color: var(--egg-fixed); animation: flash-green 0.5s infinite; }
+.lose-text { color: var(--egg-slot-btn); }
+@keyframes flash-green { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+.jackpot-active { background: linear-gradient(135deg, var(--egg-slot-gold) 0%, var(--egg-jackpot-light) 50%, var(--egg-slot-gold) 100%) !important; transition: background 2s ease; }
+.jackpot-active .egg-code { color: var(--egg-jackpot-ink) !important; }
+.jackpot-active .msg-text { color: var(--egg-jackpot-ink) !important; font-weight: 600; }
+.coin { position: fixed; top: --spacing(-12.5); font-size: var(--text-4xl); pointer-events: none; z-index: 1000; animation: coin-fall 3s linear forwards; }
+@keyframes coin-fall { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(110vh) rotate(720deg); opacity: 0; } }
+
+/* =============================================
+   Reduced motion
+   ============================================= */
+@media (prefers-reduced-motion: reduce) {
+  .kg-layer, .kg-btn, .kg-tab, .kg-callout, #global-lightbox, .kg-cue { transition: none; }
+  .kg-cue svg { animation: none; }
+  .kg-peek i { transition: opacity 200ms ease-out; }
+  .kg-gear path { animation: none; stroke-dashoffset: 0; }
+  .kg-btn:hover, .kg-tab:hover { transform: none; }
+  a.kg-sheet::before, .kg-pola, .kg-jump, .kg-btn::before, .kg-btn::after, .kg-jump::before, .kg-jump::after { transition: none; }
+  a.kg-sheet:hover, .kg-pola:hover, .kg-jump:hover, .kg-pile .kg-pola:hover { transform: none !important; }
+  .kg-pop { animation: none; opacity: 0; }
+  .js .kg-draw img { opacity: 1; animation: none !important; -webkit-mask-image: none !important; mask-image: none !important; }
+  .kg-draw::after { clip-path: none; animation: none !important; }
+  .kg-callouts path { stroke-dashoffset: 0; }
+  .fire-text, .hologram-text, .s-i, .alarm-bg, .egg, .loader { animation: none; }
+  .egg-code::before, .egg-code::after { display: none; }
+}

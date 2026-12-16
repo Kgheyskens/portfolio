@@ -1,0 +1,373 @@
+@import "tailwindcss";
+
+@source "../**/*.php";
+
+/* Use class-based dark mode (.dark on <html>) instead of media query */
+@variant dark (&:where(.dark, .dark *));
+
+/* Native smooth cross-fade between full-page navigations (Chromium 126+).
+   No JS, no SPA rewrite — browsers without support just do a normal navigation. */
+@view-transition {
+  navigation: auto;
+}
+
+@theme {
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-light-blue: #dcf1f7;
+  --color-brand-sky-blue: #bfe5f4;
+  --color-brand-teal: #9cc5c3;
+  --color-brand-gray-blue: #d4e5e7;
+  --color-brand-deep-blue: #3e88cd;
+
+  --color-brand-blue-50: var(--color-brand-light-blue);
+  --color-brand-blue-100: var(--color-brand-sky-blue);
+  --color-brand-blue-200: var(--color-brand-teal);
+  --color-brand-blue-300: #7ab0d0;
+  --color-brand-blue-400: #5a9ccc;
+  --color-brand-blue-500: var(--color-brand-deep-blue);
+  --color-brand-blue-600: #2c6aa0;
+
+  --color-brand-green-50: var(--color-brand-gray-blue);
+  --color-brand-green-100: var(--color-brand-teal);
+  --color-brand-green-200: var(--color-brand-sky-blue);
+  --color-brand-green-400: #6ba3a1;
+  --color-brand-green-500: var(--color-brand-teal);
+
+  --color-card-green: #2d9f6f;
+  --color-card-green-bg: #e8f5ee;
+
+  --color-brand-red: #ef4444;
+
+  --color-accent: var(--color-brand-deep-blue);
+  --color-accent-content: #f0f9ff;
+  --color-accent-foreground: #ffffff;
+}
+
+.dark {
+  --color-accent: var(--color-white);
+}
+
+/* =============================================
+   Glass Card
+   ============================================= */
+.glass-card {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  transform: translateZ(0); /* Force GPU layer */
+}
+
+.dark .glass-card {
+  background: rgba(31, 41, 55, 0.92);
+  border: 1px solid rgba(75, 85, 99, 0.4);
+}
+
+/* =============================================
+   Profile Picture Spinning Ring
+   ============================================= */
+.pfp-spin {
+  background: conic-gradient(from 0deg, #3e88cd 0%, #9cc5c3 33%, #5ba3d9 66%, #3e88cd 100%);
+  opacity: 0.6;
+  animation: pfp-rotate 8s linear infinite; /* Slower is smoother */
+  will-change: transform;
+}
+
+@keyframes pfp-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* =============================================
+   Reveal Animations (scroll-triggered)
+   ============================================= */
+.reveal-enter {
+  opacity: 0;
+  transform: translateY(16px) scale(0.98);
+  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* =============================================
+   Spotlight hover glow (Kokonut-UI inspired, subtle)
+   Applies to every glass_card_open()/.glass-card card
+   site-wide — driven by --spot-x/--spot-y set in js/animations.js
+   ============================================= */
+.glass-card,
+.spotlight-card {
+  position: relative;
+  isolation: isolate;
+}
+
+.glass-card::before,
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  transition: opacity 0.4s ease;
+  background: radial-gradient(280px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(62, 136, 205, 0.14), transparent 70%);
+}
+
+.dark .glass-card::before,
+.dark .spotlight-card::before {
+  background: radial-gradient(280px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(122, 176, 208, 0.16), transparent 70%);
+}
+
+.glass-card:hover::before,
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+/* =============================================
+   Shine sweep for primary CTA buttons — used sparingly
+   ============================================= */
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shine::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.6s ease;
+  pointer-events: none;
+}
+
+.btn-shine:hover::after {
+  left: 130%;
+}
+
+/* =============================================
+   Tilt cards (creations gallery)
+   ============================================= */
+.tilt-grid {
+  perspective: 1000px;
+}
+
+.tilt-card {
+  will-change: transform;
+  transition: transform 0.2s ease-out;
+}
+
+/* =============================================
+   Hero (home) — shimmering name
+   ============================================= */
+/* Gradient lives on each letter (not the parent) so background-clip:text
+   keeps working once every character is its own inline-block span for
+   the entrance animation — a shared ancestor gradient does not paint
+   through inline-block descendants. background-position-x is offset per
+   letter (--i) across a background sized to the whole word (--hero-name-len)
+   so the gradient still reads as one continuous sweep across the name. */
+.hero-letter {
+  background-image: linear-gradient(90deg, var(--color-brand-blue-500), var(--color-brand-green-500));
+  background-size: calc(var(--hero-name-len, 14) * 1.6em) 100%;
+  background-position-x: calc(var(--i, 0) * -1.6em);
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tilt-card { transition: none; }
+}
+
+/* =============================================
+   Bottom Tab Bar (phone only)
+   ============================================= */
+.bottom-nav {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+
+/* =============================================
+   Animated gradient border — placeholder/empty-state cards
+   ============================================= */
+.gradient-border {
+  position: relative;
+  border-radius: 1rem;
+}
+
+.gradient-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(120deg, var(--color-brand-blue-500), var(--color-brand-green-500), var(--color-brand-blue-500));
+  background-size: 200% 200%;
+  animation: gradient-border-spin 6s linear infinite;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+@keyframes gradient-border-spin {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gradient-border::before { animation: none; }
+  .reveal-enter, .reveal-visible { transition: none; }
+}
+
+/* =============================================
+   Image Blur Background (edge extension)
+   ============================================= */
+.img-blur-bg {
+  /* Only apply very light saturation, skip blur if image is already blurred */
+  filter: saturate(1.1);
+  transform: scale(1.02);
+  backface-visibility: hidden;
+}
+
+/* =============================================
+   Photo carousel (photo_carousel component)
+   Hide the scrollbar of the swipe strip; the arrow buttons replace it.
+   ============================================= */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* =============================================
+   KgWorks tokens (AGENTS.md) — one set of names, values per theme.
+   Lights on = light mode, lights off = dark mode (.dark on <html>).
+   ============================================= */
+:root {
+  --kg-page: #F5F7FA;
+  --kg-surface: #FFFFFF;
+  --kg-line: rgba(17, 24, 39, 0.12);
+  --kg-ink: #111827;
+  --kg-ink-2: #4B5565;
+  --kg-muted: #5F6878;
+  --kg-action: #2C6AA0;
+  --kg-on-action: #FFFFFF;
+}
+.dark {
+  --kg-page: #101828;
+  --kg-surface: #1E2939;
+  --kg-line: rgba(243, 244, 246, 0.12);
+  --kg-ink: #F3F4F6;
+  --kg-ink-2: #D1D5DC;
+  --kg-muted: #9AA3B2;
+  --kg-action: #5BA3D9;
+  --kg-on-action: #101828;
+}
+@theme {
+  --font-mono: "Martian Mono", ui-monospace, monospace;
+  --color-page: var(--kg-page);
+  --color-surface: var(--kg-surface);
+  --color-line: var(--kg-line);
+  --color-ink: var(--kg-ink);
+  --color-ink-2: var(--kg-ink-2);
+  --color-muted: var(--kg-muted);
+  --color-action: var(--kg-action);
+  --color-on-action: var(--kg-on-action);
+}
+
+/* Light/dark: a 600 ms cross-fade of the whole page (js/lights.js, View Transitions) */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 600ms; animation-timing-function: ease-in-out; }
+
+.kg-toggle .kg-icon-moon { display: none; }
+html[data-theme="light"] .kg-toggle .kg-icon-moon { display: block; }
+html[data-theme="light"] .kg-toggle .kg-icon-sun { display: none; }
+
+/* Home: night garage hero */
+.kg-garage { position: relative; background: var(--kg-page); overflow: hidden; }
+.kg-stage { position: relative; height: 56svh; min-height: 320px; }
+.kg-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
+.kg-intro { padding-top: 24px; padding-bottom: 48px; }
+/* wide screens: the text stands in the garage, beside the car */
+@media (min-width: 768px) {
+  .kg-garage { height: calc(100svh - 4rem); min-height: 560px; }
+  .kg-stage { position: absolute; inset: 0; height: auto; }
+  .kg-intro { position: relative; height: 100%; display: flex; align-items: center; padding-top: 0; padding-bottom: 0; pointer-events: none; }
+  .kg-intro > * { pointer-events: auto; }
+}
+.kg-garage .kg-loading { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-mono); font-size: 12px; color: var(--kg-muted); }
+.kg-layer { font-family: var(--font-mono); font-size: 12px; color: var(--kg-muted); font-variant-numeric: tabular-nums; transition: opacity 300ms ease-out; }
+
+/* Background story: the photo next to the text changes as you scroll (sticky on wide screens) */
+.kg-story-frame { position: sticky; top: 6rem; aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; background: var(--kg-surface); border: 1px solid var(--kg-line); }
+.kg-story-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 500ms ease-in-out; }
+.kg-story-img.is-active { opacity: 1; }
+.kg-story-track { position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--kg-line); }
+.kg-story-step { scroll-margin-top: 6rem; }
+@media (min-width: 768px) { .kg-story-step { min-height: 42svh; } }
+.kg-story-fill { position: absolute; inset: 0; background: var(--kg-action); transform-origin: top; transform: scaleY(0); will-change: transform; }
+
+/* Hero: reflector words light up in dark mode, when the car's headlights are on */
+.dark .kg-reflect { color: #f5c542; text-shadow: 0 0 14px rgba(245, 197, 66, 0.35); }
+
+/* Story scenes (includes/story-scenes.php): play when .is-active */
+.kg-scene { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; background: var(--kg-surface); }
+.kg-scene-inline { position: relative; aspect-ratio: 4 / 3; border-radius: 16px; border: 1px solid var(--kg-line); margin-top: 16px; }
+@media (min-width: 768px) { .kg-scene-inline { display: none; } }
+.kg-scene-svg { width: 100%; height: 100%; --ok: #16a34a; }
+.dark .kg-scene-svg { --ok: #4cc38a; }
+.kg-scene-svg text { font-family: var(--font-mono); font-size: 11px; }
+.kg-scene-svg .t-muted { fill: var(--kg-muted); }
+.kg-scene-svg .t-ok { fill: var(--ok); opacity: 0; }
+.kg-scene-svg .s-base { fill: none; stroke: var(--kg-muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.kg-scene-svg .s-thick { stroke-width: 4; }
+.kg-scene-svg .f-page { fill: var(--kg-page); }
+.kg-scene-svg .f-raised { fill: var(--kg-line); }
+.kg-scene-svg .f-muted { fill: var(--kg-muted); }
+.kg-scene-svg .f-ink { fill: var(--kg-ink); }
+.kg-scene-svg .f-action { fill: var(--kg-action); }
+.kg-scene-svg .s-live { stroke: var(--kg-action); stroke-width: 3; stroke-linecap: round; fill: none; }
+.kg-scene-svg .s-live.flow { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.kg-scene-svg .s-live.close { opacity: 0; }
+.kg-scene-svg .on-ok { fill: var(--ok); opacity: 0; }
+.kg-scene-svg .blk { opacity: 0; transform: translateY(6px); transform-box: fill-box; }
+.kg-scene-svg .current { fill: none; stroke: #f5c542; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 6 12; opacity: 0; }
+.kg-scene-svg .glow-w { fill: #fff1d0; opacity: 0; filter: blur(6px); }
+.kg-scene-svg .glow-r { fill: #ff3b3b; opacity: 0; filter: blur(6px); }
+
+.is-active .kg-scene-svg .s-live.flow { animation: kg-draw 300ms ease-out var(--d) forwards; }
+.is-active .kg-scene-svg .s-live.close,
+.is-active .kg-scene-svg .t-ok { animation: kg-fade-in 200ms ease-out var(--d) forwards; }
+.is-active .kg-scene-svg .on-ok { animation: kg-fade-to 300ms ease-out var(--d) forwards; --to: 0.85; }
+.is-active .kg-scene-svg .blk { animation: kg-rise 350ms ease-out var(--d) forwards; }
+.is-active .kg-scene-svg .current { animation: kg-fade-in 200ms ease-out var(--d) forwards, kg-current 900ms linear var(--d) infinite; }
+.is-active .kg-scene-svg .glow-w, .is-active .kg-scene-svg .glow-r { animation: kg-fade-to 250ms ease-out var(--d) forwards; --to: 0.9; }
+@keyframes kg-draw { to { stroke-dashoffset: 0; } }
+@keyframes kg-fade-in { to { opacity: 1; } }
+@keyframes kg-fade-to { to { opacity: var(--to); } }
+@keyframes kg-rise { to { opacity: 1; transform: none; } }
+@keyframes kg-current { to { stroke-dashoffset: -18; } }
+
+/* Contact: the car drives in; its number plate becomes the e-mail address */
+.kg-drive { position: relative; max-width: 720px; }
+.kg-drive-car { width: 100%; height: auto; display: block; transform: translateX(70vw); will-change: transform; }
+.kg-drive.is-in .kg-drive-car { transform: none; transition: transform 1400ms cubic-bezier(0.22, 0.8, 0.25, 1); }
+.kg-plate { display: inline-flex; align-items: center; min-height: 64px; padding: 8px 24px; border-radius: 8px; border: 2px solid #111111; background: #f2c200; color: #111111; box-shadow: inset 0 0 0 3px #f2c200, inset 0 0 0 5px #111111; font-family: var(--font-mono); font-size: 15px; letter-spacing: 0.02em; text-transform: uppercase; cursor: pointer; opacity: 0; }
+@media (min-width: 640px) { .kg-plate { font-size: 20px; } }
+.kg-plate.is-shown { opacity: 1; }
+.kg-plate:focus-visible { outline: 2px solid var(--kg-action); outline-offset: 4px; }
+.kg-plate:active { transform: translateY(1px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .kg-layer, .kg-story-img { transition: none; }
+  .kg-drive-car { transform: none; }
+  .kg-plate { opacity: 1; }
+  .kg-scene-svg *, .is-active .kg-scene-svg * { animation: none !important; }
+  .kg-scene-svg .s-live.flow { stroke-dashoffset: 0; }
+  .kg-scene-svg .s-live.close, .kg-scene-svg .t-ok, .kg-scene-svg .blk, .kg-scene-svg .current { opacity: 1; transform: none; }
+  .kg-scene-svg .on-ok { opacity: .85; }
+  .kg-scene-svg .glow-w, .kg-scene-svg .glow-r { opacity: .9; }
+}

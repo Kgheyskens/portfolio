@@ -1,0 +1,259 @@
+/* =====================================================================
+   KgWorks design tokens: the ONLY file with raw values (colours, sizes).
+   Everything else (css/input.css, PHP, JS) uses these names.
+
+   Three layers:
+   1. Palette per theme  (:root = light "a page in my sketchbook",
+                          .dark  = "the same book at night")
+   2. Semantic tokens    (@theme: Tailwind turns these into classes,
+                          e.g. --color-ink -> text-ink, bg-ink)
+   3. Component sizes    (:root, at the bottom: tap size, tape, portrait...)
+
+   Spacing follows one 4 px step (--spacing). In CSS use --spacing(n),
+   in HTML the Tailwind classes (p-4 = 16 px, gap-6 = 24 px).
+   ===================================================================== */
+
+/* ---------- 1. palette per theme ---------- */
+:root {
+  /* paper and ink */
+  --kg-page: #f4efe4;            /* the page */
+  --kg-surface: #fbf8f0;         /* sheets, cards, the nav */
+  --kg-line: rgba(34, 32, 28, 0.16);
+  --kg-ink: #22201c;             /* body text, pen lines */
+  --kg-ink-2: #4a453c;           /* secondary text */
+  --kg-muted: #6b665c;           /* labels, captions */
+  --kg-action: #2c5f8a;          /* links, focus ring */
+  --kg-on-action: #ffffff;
+  --kg-pencil: #2c5f8a;          /* handwritten notes */
+  --kg-red: #b7362c;             /* years, active marks */
+  --kg-marker: rgba(245, 197, 66, 0.55);
+  --kg-dot: rgba(0, 0, 0, 0.04); /* dot texture of the paper */
+
+  /* things stuck on the page */
+  --kg-paper: #ffffff;           /* photo paper of a polaroid */
+  --kg-paper-ink: #22201c;
+  --kg-paper-note: #2c5f8a;
+  --kg-tape: rgba(236, 224, 190, 0.72);   /* masking tape: see-through paper */
+  --kg-tape-fibre: rgba(120, 100, 60, 0.06); /* fine paper fibres in the tape */
+  --kg-tape-sheen: rgba(255, 255, 255, 0.25);
+  --kg-tape-dip: rgba(0, 0, 0, 0.04);
+  --kg-tape-blend: multiply;               /* the page shows through the tape */
+  --kg-sticky: #f6e7a6;
+  --kg-sticky-ink: #2b2824;
+  --kg-portrait: #faf8f3;        /* behind my sketched portrait */
+  --kg-lamp: #f5c542;            /* headlight words in dark mode */
+  --kg-lamp-glow: rgba(245, 197, 66, 0.35);
+  --kg-overlay: rgba(34, 32, 28, 0.6);      /* buttons on top of photos */
+  --kg-overlay-strong: rgba(34, 32, 28, 0.8);
+  --kg-on-overlay: #ffffff;
+  --kg-backdrop: rgba(15, 12, 9, 0.96);     /* behind the big photo (lightbox) */
+  --kg-on-backdrop: #f0e6d2;
+  --kg-glass: rgba(255, 255, 255, 0.12);    /* round buttons on the backdrop */
+  --kg-glass-hover: rgba(255, 255, 255, 0.22);
+  --kg-video-bg: #000000;
+  --shadow-photo: 0 20px 50px rgba(0, 0, 0, 0.5);
+
+  /* gears (from my CV) */
+  --kg-gear-home: rgba(34, 32, 28, 0.26);   /* home page: clear */
+  --kg-gear-page: rgba(34, 32, 28, 0.13);   /* other pages: quiet */
+  --kg-cog-1: #2c5f8a;                      /* the coloured cluster in the header */
+  --kg-cog-2: #b7362c;
+  --kg-cog-3: #5ba3d9;
+  /* the gear on the timelines: rusty at the top, renewed at the bottom */
+  --kg-rust-1: #b0612e;      /* rust, light */
+  --kg-rust-2: #6e3517;      /* rust, dark edge */
+  --kg-rust-spot: #4f240d;   /* deep rust patches */
+  --kg-rust-flake: #d08a4a;  /* loose orange flakes */
+  --kg-rust-edge: #3d1d0b;
+  --kg-steel-1: #f2f4f6;     /* new steel, where the light hits */
+  --kg-steel-2: #9ea8b2;
+  --kg-steel-edge: #3a4048;
+
+  /* shadows */
+  --kg-shade: rgba(0, 0, 0, 0.06);
+  --kg-shade-strong: rgba(0, 0, 0, 0.18);
+  --shadow-nav: 0 2px 0 rgba(0, 0, 0, 0.04);
+  --shadow-sheet: 2px 3px 0 var(--kg-shade);
+  --shadow-tape: drop-shadow(0 1px 0.5px rgba(0, 0, 0, 0.18)); /* a filter: follows the torn edges */
+}
+
+.dark {
+  --kg-page: #221d17;
+  --kg-surface: #2c261e;
+  --kg-line: rgba(240, 228, 205, 0.28);
+  --kg-ink: #f0e6d2;
+  --kg-ink-2: #d4c8b0;
+  --kg-muted: #a89c86;
+  --kg-action: #a8c8e8;
+  --kg-on-action: #221d17;
+  --kg-pencil: #a8c8e8;
+  --kg-red: #e8a196;
+  --kg-marker: rgba(245, 197, 66, 0.3);
+  --kg-dot: rgba(255, 240, 210, 0.045);
+
+  --kg-paper: #f0e6d2;
+  --kg-paper-ink: #2c261e;
+  --kg-paper-note: #2c5f8a;
+  --kg-tape: rgba(232, 214, 160, 0.78);
+  --kg-tape-blend: normal;
+  --kg-gear-home: rgba(240, 228, 205, 0.2);
+  --kg-gear-page: rgba(240, 228, 205, 0.1);
+  --kg-cog-1: #a8c8e8;
+  --kg-cog-2: #e8a196;
+  --kg-cog-3: #5ba3d9;
+  --kg-sticky: #e9d58a;
+  --kg-portrait: #efe6d4;
+
+  --shadow-sheet: 0 0 0 1px rgba(240, 228, 205, 0.08), 3px 4px 0 rgba(0, 0, 0, 0.35);
+  --shadow-tape: drop-shadow(0 1px 0.5px rgba(0, 0, 0, 0.45));
+}
+
+/* ---------- 2. semantic tokens (Tailwind theme) ---------- */
+@theme {
+  /* fonts: Instrument Sans to read, Caveat for handwriting. No third font. */
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-hand: "Caveat", "Comic Sans MS", cursive;
+  --font-mono: ui-monospace, "Cascadia Mono", monospace; /* only the 710 / 727 jokes */
+
+  /* colours */
+  --color-page: var(--kg-page);
+  --color-surface: var(--kg-surface);
+  --color-line: var(--kg-line);
+  --color-ink: var(--kg-ink);
+  --color-ink-2: var(--kg-ink-2);
+  --color-muted: var(--kg-muted);
+  --color-action: var(--kg-action);
+  --color-on-action: var(--kg-on-action);
+  --color-pencil: var(--kg-pencil);
+  --color-red: var(--kg-red);
+  --color-paper: var(--kg-paper);
+
+  /* spacing: one step of 4 px. Everything is a multiple of it. */
+  --spacing: 0.25rem;
+
+  /* handwriting runs small, so Caveat has its own scale */
+  --text-hand-xs: 1.125rem;   /* 18: callouts on a phone */
+  --text-hand-s: 1.25rem;     /* 20: labels, captions */
+  --text-hand-m: 1.375rem;    /* 22: notes, links */
+  --text-hand-l: 1.5rem;      /* 24: filter chips */
+  --text-hand-xl: 1.625rem;   /* 26: years, pop-ups */
+  --text-hand-2xl: 2.75rem;   /* 44: handwritten headings */
+  --text-hand-2xl--line-height: 1.1;
+
+  /* lines */
+  --border-hair: 1px;
+  --border-pencil: 1.5px;
+  --border-pen: 2px;
+
+  /* corners: a pen never draws a perfect rectangle */
+  --radius-pen: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  --radius-pen-alt: 15px 225px 15px 255px / 255px 15px 225px 15px;
+  --radius-sketch: 6px 14px 8px 12px / 12px 6px 14px 8px;
+  --radius-frame: 2px 4px 3px 5px;
+  --radius-tab: 8px 8px 0 0;
+  --radius-portrait: 47% 53% 50% 50% / 50% 46% 54% 50%;
+
+  /* shadows of paper */
+  --shadow-pola: 1px 2px 4px var(--kg-shade-strong);
+  --shadow-pola-lift: 2px 6px 10px var(--kg-shade-strong);
+  --shadow-sticky: 2px 4px 10px var(--kg-shade-strong);
+
+  /* breakpoints: Tailwind's defaults (sm 40rem, md 48rem, lg 64rem) plus xs for the smallest phones */
+  --breakpoint-xs: 22rem;
+}
+
+/* ---------- 3. component sizes ---------- */
+:root {
+  --size-tap: calc(var(--spacing) * 11);      /* 44 px: every button and link */
+  --size-dot: calc(var(--spacing) * 1);       /* grid of the paper texture */
+  --size-tape-w: calc(var(--spacing) * 23);
+  --size-tape-h: calc(var(--spacing) * 6.5);
+  --size-portrait: calc(var(--spacing) * 37.5);    /* 150 px on a phone */
+  --size-portrait-sm: calc(var(--spacing) * 42);   /* 168 px from sm */
+  --size-pola-pile: 15rem;
+  --size-cogs: calc(var(--spacing) * 11);    /* the gear cluster in the header */
+  --focus-ring: 2px;
+  --focus-offset: 3px;
+  --move-s: calc(var(--spacing) * 0.75);      /* small lift on hover */
+  --move-m: calc(var(--spacing) * 2);
+  --wipe-edge: calc(var(--spacing) * 9);      /* soft edge of the portrait wipe */
+  --sketch-blur: 0.6px;                       /* softness of the pencil lines in js/portrait.js */
+
+  /* country flags in the language menu (crayon versions) */
+  --flag-red: #c2453a;
+  --flag-blue: #3d5e93;
+  --flag-navy: #34507f;
+  --flag-white: #f6f1e6;
+  --flag-black: #2b2824;
+  --flag-gold: #e5b740;
+
+  /* my 3D-printed car and its little scene (js/garage.js reads these) */
+  --car-paint: #0d0e10;
+  --car-gold: #c9a227;
+  --car-plate: #7d7f82;
+  --car-lens-off: #3f444c;
+  --car-lens-on: #f3e6cc;
+  --car-lamp: #ffe9c4;
+  --car-brake: #ff2a2a;
+  --car-band: #5ba3d9;          /* the "printing" band that moves up the car */
+  --car-wall: #8a8f96;
+  --car-wall-day: #c3c8ce;
+  --car-wall-night: #2a2f3a;
+  --car-floor-day: #ffffff;
+  --car-floor-night: #3a4150;
+  --car-tube: #d9dde2;
+  --car-tube-glow: #f4f8ff;
+  --car-ground: #55595f;
+  --car-moon: #7f97c9;
+  --car-night: #2a3550;
+  --car-rim-light: #9db6ff;
+
+  /* the error-page jokes (error.php). Loud on purpose: they are jokes. */
+  --egg-glitch-1: #3e88cd;
+  --egg-glitch-2: #6ba3a1;
+  --egg-fire: #ff5a00;
+  --egg-fire-1: #ffffff;
+  --egg-fire-2: #ffff00;
+  --egg-fire-3: #ff8000;
+  --egg-fire-4: #ff0000;
+  --egg-holo: #2c6aa0;
+  --egg-holo-glow: rgba(44, 106, 160, 0.4);
+  --egg-holo-glow-2: rgba(44, 106, 160, 0.2);
+  --egg-holo-dark: #4eeaff;
+  --egg-holo-dark-glow: rgba(78, 234, 255, 0.8);
+  --egg-holo-dark-glow-2: rgba(78, 234, 255, 0.5);
+  --egg-sw-dim: rgba(0, 0, 0, 0.6);
+  --egg-sw-fill: #000000;
+  --egg-sw-yellow: #ffe81f;
+  --egg-steam: rgba(255, 255, 255, 0.5);
+  --egg-bar: #eeeeee;
+  --egg-bar-line: #cccccc;
+  --egg-php-bg: #fff3f3;
+  --egg-php-ink: #dd0000;
+  --egg-php-line: #ffcccc;
+  --egg-coffee: #4b2c20;
+  --egg-fixed: #10b981;
+  --egg-binary: rgba(0, 255, 0, 0.1);
+  --egg-matrix: #00ff00;
+  --egg-matrix-fade: rgba(0, 0, 0, 0.05);
+  --egg-no: #dc2626;
+  --egg-no-dark: #ef4444;
+  --egg-alarm-1: #ff0000;
+  --egg-alarm-2: #0000ff;
+  --egg-slot-case: #222222;
+  --egg-slot-gold: #f59e0b;
+  --egg-slot-glow: rgba(245, 158, 11, 0.4);
+  --egg-slot-row: #000000;
+  --egg-slot-reel: #ffffff;
+  --egg-slot-btn: #ef4444;
+  --egg-slot-btn-2: #991b1b;
+  --egg-slot-btn-edge: #7f1d1d;
+  --egg-jackpot-light: #fef3c7;
+  --egg-jackpot-ink: #92400e;
+  --egg-confetti-blue: #3b82f6;
+  --egg-sw-size: 120px;          /* SVG user units of the Star Wars logo */
+  --egg-no-size: clamp(10rem, 40vw, 25rem);
+  --egg-code-size: clamp(5rem, 18vw, 12rem);
+  --egg-big: 5rem;
+  --egg-progress-w: 200px;
+}
