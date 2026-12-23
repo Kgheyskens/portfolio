@@ -249,5 +249,27 @@
         });
     }
 
-    document.addEventListener('DOMContentLoaded', () => { initFilters(); initDraw(); initWrite(); initCue(); initLoops(); });
+    // ── "swipe for more" under a row that scrolls sideways on a phone ([data-swipe-hint]) ──
+    // Only shown when the row really is wider than the screen, and gone once you swiped to the end.
+    function initSwipeHints() {
+        document.querySelectorAll('[data-swipe-hint]').forEach((row) => {
+            const hint = document.createElement('p');
+            hint.className = 'kg-swipe-hint is-end';
+            hint.setAttribute('aria-hidden', 'true');
+            hint.append(row.dataset.swipeHint + ' ');
+            const arrow = document.createElement('span');
+            arrow.textContent = '→';
+            hint.append(arrow);
+            row.after(hint);
+            const check = () => {
+                hint.hidden = row.scrollWidth <= row.clientWidth + 2;
+                hint.classList.toggle('is-used', row.scrollLeft + row.clientWidth >= row.scrollWidth - 8);
+            };
+            row.addEventListener('scroll', check, { passive: true });
+            addEventListener('resize', check);
+            check();
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => { initFilters(); initDraw(); initWrite(); initCue(); initLoops(); initSwipeHints(); });
 })();

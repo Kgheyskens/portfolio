@@ -90,6 +90,11 @@ html[data-theme="light"] .kg-toggle .kg-icon-sun { display: none; }
 .kg-brand { font-family: var(--font-hand); font-weight: 700; color: var(--kg-ink); white-space: nowrap; font-size: clamp(var(--text-hand-s), 6.2vw, var(--text-3xl)); }
 /* the big e-mail address: grows with the screen, never cut off; on a narrow phone it breaks before the @ */
 .kg-email { font-family: var(--font-hand); font-weight: 700; font-size: clamp(var(--text-2xl), 8.5vw, var(--text-5xl)); line-height: 1.15; color: var(--kg-ink); text-decoration: underline; text-decoration-color: var(--kg-red); text-decoration-thickness: var(--border-pen); text-underline-offset: .2em; overflow-wrap: anywhere; min-width: 0; max-width: 100%; }
+/* the jump links on /hobbies in the same row: a bit more room, so the pencil outline on hover is not cut off */
+.kg-chips.is-jumps { gap: --spacing(3); padding-block: --spacing(1.5); }
+.kg-chips .kg-jump { flex: none; }
+.kg-chips + .kg-swipe-hint { justify-content: flex-end; margin-top: calc(--spacing(-10)); margin-bottom: --spacing(6); }
+@variant sm { .kg-chips + .kg-swipe-hint { display: none; } }
 @variant sm { .kg-chips { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; mask-image: none; gap: --spacing(2); } }
 .kg-chip[aria-pressed="true"] { color: var(--kg-ink); border-bottom-color: var(--kg-red); }
 
@@ -215,6 +220,17 @@ a.kg-sheet:hover .text-ink-2, a.kg-sheet:focus-visible .text-ink-2, a.kg-sheet:h
 .kg-skillgears:not(.is-js) .kg-skillgears-sheet section + section { margin-top: --spacing(10); }
 .kg-skillgears-sheet { padding: --spacing(6); }
 @variant lg { .kg-skillgears.is-js { grid-template-columns: 7fr 6fr; align-items: start; } .kg-skillgears.is-js .kg-skillgears-sheet { position: sticky; top: --spacing(24); } }
+/* "tap a gear": a handwritten note with an arrow, placed by js/skills.js. It makes room above the train,
+   bobs twice every few seconds (towards the gear) and fades once a gear was tapped. */
+.kg-skillgears-train { position: relative; }
+.kg-skillgears-train.has-hint { padding-top: --spacing(16); }
+.kg-gear-hint { position: absolute; inset: 0; pointer-events: none; transition: opacity 400ms ease-out; }
+.kg-gear-hint.is-gone { opacity: 0; }
+.kg-gear-hint span { position: absolute; white-space: nowrap; font-family: var(--font-hand); font-size: var(--text-hand-xl); font-weight: 700; line-height: 1; color: var(--kg-pencil); }
+.kg-gear-hint svg { position: absolute; top: 0; left: 0; width: 100%; overflow: visible; }
+.kg-gear-hint path { fill: none; stroke: var(--kg-pencil); stroke-width: var(--border-pen); stroke-linecap: round; stroke-linejoin: round; }
+.kg-gear-hint g { animation: kg-hint-bob 3600ms ease-in-out infinite; }
+@keyframes kg-hint-bob { 0%, 30%, 100% { translate: 0 0; } 8%, 22% { translate: var(--hint-x) var(--hint-y); } 15% { translate: 0 0; } }
 .kg-sg-body { fill: var(--kg-page); stroke: var(--kg-ink); stroke-width: var(--border-pencil); stroke-linejoin: round; transition: fill 200ms ease-out; }
 .kg-sg-hole { fill: none; stroke: var(--kg-ink); stroke-width: var(--border-hair); }
 .kg-sg-pick { cursor: pointer; outline: none; }
@@ -240,39 +256,44 @@ a.kg-tool:hover, a.kg-tool:focus-visible { color: var(--kg-action); text-decorat
 /* How I work: a conveyor belt between two pulleys (tap one and it turns) */
 .kg-belt-wrap { margin-top: --spacing(16); scroll-margin-top: --spacing(24); }
 .kg-belt { display: grid; grid-template-columns: auto 1fr auto; align-items: center; }
-.kg-pulley { position: relative; z-index: 1; display: grid; place-items: center; width: --spacing(15); height: --spacing(15); padding: 0; border: 0; background: none; border-radius: 50%; }
+.kg-pulley { position: relative; z-index: 1; display: grid; place-items: center; width: --spacing(15); height: --spacing(15); }
 .kg-pulley svg { width: 100%; height: 100%; overflow: visible; }
-.kg-pulley:hover .kg-sg-body, .kg-pulley:focus-visible .kg-sg-body { stroke: var(--kg-action); }
-.kg-belt-track { overflow: hidden; margin-inline: --spacing(-6); padding: --spacing(2) 0; border-block: var(--border-pen) solid var(--kg-ink);
-  background: repeating-linear-gradient(90deg, transparent 0 --spacing(5.5), var(--kg-belt-rib) --spacing(5.5) --spacing(6)); }
-.kg-belt-items { display: flex; gap: --spacing(3); width: max-content; padding-inline: --spacing(8); will-change: transform; }
+/* the track is a row that scrolls sideways (js/skills.js adds dragging with the mouse and the endless loop).
+   The ribs are drawn on the scrolling content, so they move with the belt. */
+.kg-belt-track { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; margin-inline: --spacing(-6); padding: --spacing(2) 0; border-block: var(--border-pen) solid var(--kg-ink);
+  background: repeating-linear-gradient(90deg, transparent 0 --spacing(5.5), var(--kg-belt-rib) --spacing(5.5) --spacing(6)); background-attachment: local; }
+.kg-belt-track::-webkit-scrollbar { display: none; }
+.kg-belt.is-js .kg-belt-track { cursor: grab; }
+.kg-belt-track.is-dragging { cursor: grabbing; user-select: none; }
+.kg-belt-track.is-dragging a { cursor: grabbing; }
+.kg-belt-items { display: flex; gap: --spacing(3); width: max-content; padding-inline: --spacing(8); }
+
+/* "drag the belt" / "swipe for more": a handwritten note whose arrows nudge while nobody used it yet */
+.kg-swipe-hint { display: flex; justify-content: center; align-items: center; gap: --spacing(2); margin-top: --spacing(2); font-family: var(--font-hand); font-size: var(--text-hand-s); color: var(--kg-pencil); transition: opacity 400ms ease-out; }
+.kg-swipe-hint span { display: inline-block; animation: kg-nudge-l 1600ms ease-in-out infinite; }
+.kg-swipe-hint span:last-child { animation-name: kg-nudge-r; }
+.kg-swipe-hint.is-used { opacity: 0; }
+.kg-swipe-hint[hidden] { display: none; }
+@keyframes kg-nudge-l { 50% { transform: translateX(-0.35em); } }
+@keyframes kg-nudge-r { 50% { transform: translateX(0.35em); } }
 .kg-belt-box { flex: none; display: inline-flex; align-items: center; min-height: --spacing(10); padding: 0 --spacing(3.5); background: var(--kg-paper); color: var(--kg-paper-ink); border: var(--border-pencil) solid var(--kg-ink); border-radius: var(--radius-xs); font-weight: 600; font-size: var(--text-sm); text-decoration: none; box-shadow: 0 var(--border-pen) 0 var(--kg-shade-strong); }
 a.kg-belt-box:hover, a.kg-belt-box:focus-visible { background: var(--kg-marker); }
 .kg-belt-box.is-school { border-style: dashed; color: var(--kg-muted); font-weight: 500; box-shadow: none; }
 
-/* the motor is running: the pulleys get the marker colour */
-.kg-belt.is-running .kg-pulley .kg-sg-body { fill: var(--kg-gear-on); }
 
-/* Basics at school: tabs like on the home page, with one panel below */
-.kg-school { margin-top: --spacing(12); }
-.kg-school-tabs { display: none; }
-.kg-school.is-js .kg-school-tabs { display: flex; gap: --spacing(1.5); overflow-x: auto; overflow-y: hidden; padding-top: --spacing(1.5); margin-bottom: calc(var(--border-hair) * -1); scrollbar-width: none; }
-.kg-school-tabs button { flex: none; min-height: var(--size-tap); padding: --spacing(1) --spacing(4) 0; font-family: var(--font-hand); font-size: var(--text-hand-m); font-weight: 700; color: var(--kg-ink-2); background: var(--kg-surface); border: var(--border-hair) solid var(--kg-line); border-bottom: 0; border-radius: var(--radius-tab); translate: 0 --spacing(1); }
-.kg-school-tabs button:hover { color: var(--kg-action); }
-.kg-school-tabs button[aria-selected="true"] { translate: 0 0; color: var(--kg-ink); background: var(--kg-marker); }
-.kg-school-panel { display: grid; gap: --spacing(4) --spacing(6); padding: --spacing(5) --spacing(6); background: var(--kg-surface); border: var(--border-hair) solid var(--kg-line); }
-.kg-school.is-js .kg-school-panel { grid-template-columns: auto 1fr; align-items: center; min-height: --spacing(36); }
-.kg-school-panel svg { display: none; }
-.kg-school.is-js .kg-school-panel svg { display: block; grid-row: 1; width: --spacing(20); height: --spacing(20); overflow: visible; }
-.kg-sg-school .kg-sg-body { fill: var(--kg-gear-on); }
-.kg-school-panel [role="tabpanel"] { outline: none; }
-/* without JS every panel shows with its name; with tabs the name is on the tab */
-.kg-school-name { font-family: var(--font-hand); font-size: var(--text-hand-l); font-weight: 700; color: var(--kg-ink); }
-.kg-school.is-js .kg-school-name { display: none; }
-.kg-school-panel ul { list-style: none; margin: 0; padding: 0; color: var(--kg-ink); }
-.kg-school-panel li { position: relative; padding-left: --spacing(5); margin-top: --spacing(1); }
-.kg-school-panel li::before { content: "✓"; position: absolute; left: 0; color: var(--kg-red); font-weight: 700; }
-@variant max-sm { .kg-school.is-js .kg-school-panel { grid-template-columns: 1fr; } .kg-school.is-js .kg-school-panel svg { grid-row: auto; width: --spacing(12); height: --spacing(12); } }
+/* Education: what I learned at school that is not in a project, as a fold-out (<details>, no JS needed) */
+.kg-learned { margin-top: --spacing(3); max-width: 65ch; }
+.kg-learned summary { display: inline-flex; align-items: center; gap: --spacing(2); min-height: var(--size-tap); font-family: var(--font-hand); font-size: var(--text-hand-m); color: var(--kg-action); cursor: pointer; list-style: none; }
+.kg-learned summary::-webkit-details-marker { display: none; }
+.kg-learned summary::before { content: "+"; display: inline-block; width: --spacing(4); font-family: var(--font-sans); font-weight: 700; text-align: center; transition: rotate 200ms ease-out; }
+.kg-learned[open] summary::before { rotate: 45deg; }
+.kg-learned summary:hover { text-decoration: underline; text-underline-offset: --spacing(1); }
+.kg-learned dl { display: grid; gap: --spacing(3); margin: --spacing(1) 0 0; padding: --spacing(4) --spacing(5); background: var(--kg-surface); border: var(--border-hair) solid var(--kg-line); }
+.kg-learned dt { font-family: var(--font-hand); font-size: var(--text-hand-l); font-weight: 700; line-height: 1; color: var(--kg-ink); }
+.kg-learned dd { margin: 0; }
+.kg-learned dd ul { list-style: none; margin: 0; padding: 0; color: var(--kg-ink-2); font-size: var(--text-sm); }
+.kg-learned dd li { position: relative; padding-left: --spacing(4); margin-top: --spacing(1); }
+.kg-learned dd li::before { content: "✓"; position: absolute; left: 0; color: var(--kg-red); font-weight: 700; }
 
 /* the side panel: from the right on a laptop, from below on a phone */
 .kg-no-scroll { overflow: hidden; }
@@ -600,7 +621,8 @@ html:has([data-egg="725"]) * { font-family: "Comic Sans MS", "Comic Sans", cursi
 @media (prefers-reduced-motion: reduce) {
   .kg-layer, .kg-btn, .kg-tab, .kg-callout, #global-lightbox, .kg-cue { transition: none; }
   .kg-cue svg { animation: none; }
-  .kg-drawer, .kg-drawer-back { transition: none; }
+  .kg-drawer, .kg-drawer-back, .kg-learned summary::before { transition: none; }
+  .kg-swipe-hint span, .kg-gear-hint g { animation: none; }
   .kg-gear path { animation: none; stroke-dashoffset: 0; }
   .kg-btn:hover, .kg-tab:hover { transform: none; }
   a.kg-sheet::before, .kg-pola, .kg-jump, .kg-btn::before, .kg-btn::after, .kg-jump::before, .kg-jump::after { transition: none; }

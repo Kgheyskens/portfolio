@@ -99,7 +99,7 @@ Projects en Creations zijn bewust twee pagina's: het serieuze werk wordt zo niet
 - **Kernboodschap:** "Echte projecten, en je ziet precies wat ík deed."
 - **Volgorde:** uitgelicht → AR → web → automatisering en IoT. Niet per schooljaar.
 - **Kaart:** beeld · titel · 1 zin · rol (solo / team van N) · stack · jaar · status
-- **Filter:** chips per soort. Op de gsm staan ze op één rij die je opzij swipet.
+- **Filter:** chips per soort. Op de gsm staan ze op één rij die je opzij swipet, met "swipe for more →" eronder zolang er nog meer is (ook bij Creations en de rij hobby's op /hobbies).
 - **Detail:** op een laptop staan de foto's links (ze blijven staan als je scrolt) en de tekst rechts, op de gsm de foto's bovenaan. Groep · jaar → titel → wat het is → feiten (rol, vak, status, groter gezet) → **Built with** (de tools als onderstreepte woorden, een link als een ander project de tool ook gebruikt) → **Worked in** (editors) → "Part of {vaardigheid} on my CV →" → links en downloads → het verhaal. Beelden: klik = groot, swipen, pijltjes, Esc sluit.
 - **Een tool of vaardigheid** (`/projects?tool=docker`, `/projects?stack=plc`): bovenaan wat het is, bij welke vaardigheid op mijn cv het hoort en welke tools er nog in zitten, daaronder de projecten ermee en een strook "My other projects". Wie van het cv of een project komt (`&from=cv` of `&from={slug}`), krijgt een knop terug: "← Back to my CV" of "← Back to {project}".
 
@@ -156,12 +156,12 @@ Projects en Creations zijn bewust twee pagina's: het serieuze werk wordt zo niet
 ### 5.1 Vaardigheden: één machine
 - **Doel:** tonen wat ik kan bouwen, met het bewijs (de projecten) één klik verder, zonder dat de bezoeker de pagina verlaat.
 - **Kernboodschap:** "Dit kan ik bouwen, en hier zie je waarmee."
-- **De tandwieltrein:** elk tandwiel is iets wat ik kan bouwen, hoe groter hoe meer projecten: Laravel · Full-stack (Angular & .NET) · AR · Mobiel · PLC · IoT · Web · Ontwerp. Tik op een tandwiel: de hele trein draait mee, en op een getapet blad ernaast staat wat ik ermee kan, de tools en de polaroids van de projecten. `/cv#stack-plc` opent meteen dat tandwiel.
+- **De tandwieltrein:** boven de trein staat een handgeschreven "tap a gear" met een pijl die naar een tandwiel wijst en af en toe kort wipt. Na de eerste tik verdwijnt hij. Elk tandwiel is iets wat ik kan bouwen, hoe groter hoe meer projecten: Laravel · Full-stack (Angular & .NET) · AR · Mobiel · PLC · IoT · Web · Ontwerp. Tik op een tandwiel: de hele trein draait mee, en op een getapet blad ernaast staat wat ik ermee kan, de tools en de polaroids van de projecten. `/cv#stack-plc` opent meteen dat tandwiel.
 - **Tools:** onderstreepte woorden. Een klik opent een paneel met de projecten van die tool (van rechts op een laptop, van onder op de gsm). ✕, Escape of ernaast klikken sluit het, en je staat waar je was. Onderaan: "See on the projects page".
-- **Zo werk ik:** een transportband tussen twee tandwielen, met Git, GitHub Actions, Docker, Testing & debugging, Agile/Scrum, Linux/Bash, VS Code, Visual Studio, PhpStorm. De band schuift mee met de trein en met het scrollen. Tik op een tandwiel van de band en hij blijft draaien, tik nog eens om te stoppen.
-- **Basis op school:** tabbladen zoals op de home (Java · React · MySQL · Postman · Network fundamentals), met één vak eronder: wat ik ervan ken, in drie punten. Network fundamentals volgt de leerdoelen en labs van Network Essentials (OSI en TCP/IP, subnetten en VLSM, routers en switches in Packet Tracer).
+- **My tools:** een transportband tussen twee tandwielen, met Git, GitHub Actions, Docker, Testing & debugging, Agile/Scrum, Linux/Bash, VS Code, Visual Studio, PhpStorm. Je beweegt hem zelf, op je eigen tempo: swipen, slepen of opzij scrollen. Hij gaat rond, en de tandwielen draaien mee met hoe ver je hem verschuift. Een hint "drag the belt" schuift hem één keer kort op en verdwijnt zodra je hem gebruikte.
+- **Op school geleerd:** geen eigen sectie meer, maar een uitklapper bij de opleiding Thomas More: "Also learned here, outside my projects" (Java · React · MySQL · Postman · Network fundamentals, elk met wat ik ervan ken). Network fundamentals volgt de leerdoelen en labs van Network Essentials (OSI en TCP/IP, subnetten en VLSM, routers en switches in Packet Tracer).
 - **Niet:** "nog niet ingebouwd" of iets anders dat zegt dat ik er projecten van heb: die zijn er, maar ik toon ze bewust niet.
-- **Zonder JavaScript:** alle bladen en tabvakken staan onder elkaar, tools zijn gewone links naar /projects.
+- **Zonder JavaScript:** alle bladen staan onder elkaar, tools zijn gewone links naar /projects, de band is een rij die opzij scrollt.
 
 ---
 

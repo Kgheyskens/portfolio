@@ -265,13 +265,14 @@ Alle tekstkleuren halen 4,5 : 1 op `page` en `surface`, in beide thema's (gemete
 | `.kg-draw` (`sketch_img()`) | een projectbeeld dat zichzelf tekent | foto's in een raster van 30 |
 | `photo_carousel()` | meerdere foto's naast elkaar, swipen + pijlen | één foto |
 | `.kg-loop` (`data-loop`) | een carrousel die rond blijft gaan, de volgende foto piept ernaast (Wolf) | foto's met een vaste volgorde of een teller |
-| `.kg-chips` | een rij filterchips: één swipebare rij op de gsm, vanaf sm in meerdere rijen | |
+| `.kg-chips` (+ `data-swipe-hint`) | een rij filterchips of sprongen (`.is-jumps` op /hobbies): één swipebare rij op de gsm met "swipe for more →", vanaf sm in meerdere rijen | |
 | `.kg-tool`, `.kg-toolwords` (`tool_word()` in `includes/stacks.php`) | een tool als onderstreept woord: een link naar `/projects?tool=…` als een project hem gebruikt | markeerstift of gekleurde labels |
 | `.kg-case`, `.kg-case-facts`, `.kg-case-folder` | de projectpagina: foto's links, tekst rechts, de link naar de vaardigheid op het cv | |
 | `.kg-focus-head`, `.kg-focus-card`, `.kg-others` | `/projects?tool=` en `?stack=`, met een knop terug als `&from=` meekomt | |
 | `.kg-skillgears` (`data-skillgears`) | de vaardigheden op het cv: de tandwieltrein en het blad ernaast | ergens anders, het is één machine |
-| `.kg-belt` (`data-belt`) | "How I work": de transportband, de tandwielen aan de zijkant zijn een aan/uit-knop | |
-| `.kg-school` (`data-school`) | "Basics at school": tabbladen met één vak (een echte tablist, pijltjes werken) | |
+| `.kg-belt` (`data-belt`) | "My tools": een rij die opzij scrollt en rondgaat, de gebruiker bepaalt het tempo (swipen, slepen, Tab). De tandwielen aan de zijkant draaien mee, het zijn geen knoppen | iets wat vanzelf beweegt |
+| `.kg-swipe-hint`, `.kg-gear-hint` | een handgeschreven hint met een pijl ("swipe for more", "drag the belt", "tap a gear") die verdwijnt zodra hij gebruikt is | uitleg die blijft staan |
+| `.kg-learned` | wat ik op school leerde zonder project, als uitklapper (`<details>`) bij de opleiding | een eigen sectie bij de vaardigheden |
 | `.kg-drawer` | een paneel over de pagina (de projecten van een tool). Sluit met ✕, Escape of ernaast, de focus keert terug | navigatie naar een andere pagina |
 | `js/gears.js` (`window.kgGear`) | alles met tandwielen: de vorm (`outline`), de plaats (`layout`, middelpunten r1 + r2 uit elkaar) en de draaihoek (`angles`) | tandwielen die niet echt in elkaar grijpen |
 
@@ -326,3 +327,6 @@ Alles wat laadt of filtert, heeft een laad-, leeg- en fouttoestand. Voorbeelden:
 - dec. 2026 · een verzonnen feit (het netwerk van de gameroom) · alleen wat ik vertelde of wat in de cursus staat
 - dec. 2026 · tandwielen in de navbar die alleen versiering waren: "mensen gaan denken dat ze hierop kunnen klikken" · geen versiering die klikbaar lijkt
 - dec. 2026 · een tandwiel dat maar één tik ver draaide · wat je aanzet, blijft lopen tot je het weer uitzet
+- dec. 2026 · de transportband bewoog vanzelf mee met het scrollen: "ik kan zelf het tempo niet bepalen" (leerkracht) · wat beweegt, beweegt op het tempo van de gebruiker
+- dec. 2026 · "op een tandwiel klikken" stond alleen in de tekst: "meeste gebruikers lezen de tekst niet" (leerkracht) · toon het: een handgeschreven notitie met een pijl naar het tandwiel
+- dec. 2026 · "Basis op school" als eigen sectie na de vaardigheden leek een derde lijst tools · bij de opleiding, als uitklapper

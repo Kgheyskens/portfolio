@@ -115,7 +115,7 @@ require 'includes/navigation.php';
 
 
     <?php if (count($groups) > 1): ?>
-    <div class="kg-chips mb-12" data-filter-group="#project-list" role="group" aria-label="<?= e(__('Filter')) ?>">
+    <div class="kg-chips mb-12" data-swipe-hint="<?= e(__('Swipe for more')) ?>" data-filter-group="#project-list" role="group" aria-label="<?= e(__('Filter')) ?>">
         <button type="button" class="kg-chip" data-filter="all" aria-pressed="true"><?= e(__('All')) ?></button>
         <?php foreach ($groups as $key => $label): ?>
             <button type="button" class="kg-chip" data-filter="<?= e($key) ?>" aria-pressed="false"><?= e($label) ?></button>

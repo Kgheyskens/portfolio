@@ -60,8 +60,8 @@ require 'includes/navigation.php';
     <h1 class="kg-h text-ink mb-4"><?= e(__('Off the clock')) ?></h1>
     <p class="text-lg text-ink-2 max-w-prose mb-6"><?= e(__('hobbies_intro')) ?></p>
 
-    <!-- jump to a hobby: little paper tags with an arrow down -->
-    <nav class="flex flex-wrap gap-3 mb-20" aria-label="<?= e(__('Hobbies')) ?>">
+    <!-- jump to a hobby: little paper tags. On a phone one row that you swipe, like the filters -->
+    <nav class="kg-chips is-jumps mb-16" data-swipe-hint="<?= e(__('Swipe for more')) ?>" aria-label="<?= e(__('Hobbies')) ?>">
         <?php foreach ($hobbies as $h): ?>
             <a href="#<?= e($h['slug']) ?>" class="kg-jump"><?= e(__($h['title'])) ?></a>
         <?php endforeach; ?>

@@ -131,6 +131,8 @@ De AI stelde eerst gekleurde labels voor, daarna kraftmappen met labeltape, en d
 - **een transportband** voor hoe ik werk (Git, Docker, …): die tools draaien onder elk project mee. *"als ik op zo'n tandwiel duw moet het ook blijven draaien"*, dus de tandwielen van de band zijn een aan/uit-knop;
 - **tabbladen** voor de basis van school. De AI zette er "nog niet ingebouwd" bij, maar *"ik heb wel projecten hiervan maar hier ben ik gewoon niet echt trots op"*. Die zin is weg.
 
+**Na de feedback van de leerkracht.** *"meeste gebruikers lezen de tekst niet, hoe kan je dan toch duidelijk maken dat men op een tandwiel moet klikken?"* Boven de trein staat nu een handgeschreven "tik op een tandwiel", met een pijl die naar een tandwiel wijst en af en toe kort wipt, zoals de notities bij mijn auto. Over de band: *"ik kan zelf het tempo niet bepalen, wat storend is"*. Nu beweeg je hem zelf (swipen of slepen), met een hint "sleep aan de band" die verdwijnt zodra je het deed, en de titel werd "Mijn tools". En "Basis op school" leek *"een oplijsting van vaardigheden/tools, waarom staan deze niet in een van de twee secties die daarvoor komen?"*: het staat nu bij mijn opleiding, als uitklapper "Hier ook geleerd, los van mijn projecten".
+
 Een tool aanklikken stuurde je eerst naar een aparte pagina, *"maar ik heb bv geen back om terug te gaan"*. Nu opent een paneel over de pagina, en wie toch naar de projectenpagina gaat, krijgt een knop terug naar het cv of naar het project.
 
 ### 3.14 Alleen wat klikbaar is, lijkt klikbaar
@@ -155,6 +157,7 @@ Rechts in de navigatie stonden drie gekleurde tandwielen, als versiering. *"mens
 | De transportband haperde soms. | Na één ronde sprong hij terug, maar een ronde was een paar pixels te lang berekend. Nu wordt de lengte gemeten. |
 | Het paneel met de projecten van een tool viel onder de navigatie. | Het paneel hangt nu buiten de inhoud van de pagina, boven alles. |
 | Een tekst over een vak klopte niet (de AI verzon dat ik het netwerk van de gameroom opzette). | Herschreven volgens de leerdoelen en labs van de cursus Network Essentials. |
+| De filters en de sprongen op /hobbies namen op de gsm veel hoogte in (leerkracht). | Eén rij die je swipet, met "swipe voor meer →" zolang er nog meer is. |
 
 **Toestanden van het interactieve element** (de auto op de home en de filter op /creations):
 

@@ -23,6 +23,17 @@ $entry = function (array $x, string $headKey, string $subKey) {
                 <?php foreach ($x['details'] as $d): ?><li><?= e($d) ?></li><?php endforeach; ?>
             </ul>
         <?php endif; ?>
+        <?php if (!empty($x['learned'])): ?>
+            <!-- what I learned here that does not hang on a project: a fold-out, works without JS -->
+            <details class="kg-learned">
+                <summary><?= e(__('Also learned here, outside my projects')) ?></summary>
+                <dl>
+                    <?php foreach (skill_school_known() as $name => $known): ?>
+                        <div><dt><?= e($name) ?></dt><dd><ul><?php foreach ($known as $k) echo '<li>' . e($k) . '</li>'; ?></ul></dd></div>
+                    <?php endforeach; ?>
+                </dl>
+            </details>
+        <?php endif; ?>
     </li>
     <?php
 };
@@ -75,7 +86,11 @@ $entry = function (array $x, string $headKey, string $subKey) {
              whole train turns, and its sheet shows on the right. Drawn by js/skills.js with the geometry
              of js/gears.js. Without JS every sheet is simply shown, one under the other. -->
         <div class="kg-skillgears" data-skillgears>
-            <div class="kg-skillgears-train"><svg role="group" aria-label="<?= e(__('Skills: pick a gear')) ?>"></svg></div>
+            <div class="kg-skillgears-train">
+                <svg role="group" aria-label="<?= e(__('Skills: pick a gear')) ?>"></svg>
+                <!-- a handwritten note with an arrow that points at a gear, until you tapped one (js/skills.js places it) -->
+                <div class="kg-gear-hint" aria-hidden="true" hidden><span><?= e(__('Tap a gear')) ?></span><svg><g><path class="kg-gear-hint-line"/><path class="kg-gear-hint-head"/></g></svg></div>
+            </div>
             <div class="kg-skillgears-sheet kg-sheet kg-tilt-r">
                 <span class="kg-tape" aria-hidden="true"></span>
                 <?php $all = projects_all(); foreach (skill_stacks() as $id => $s): ?>
@@ -93,42 +108,26 @@ $entry = function (array $x, string $headKey, string $subKey) {
             </div>
         </div>
 
-        <!-- How I work: a conveyor belt that the gears drive. These tools run under every project. -->
+        <!-- My tools: a conveyor belt you move yourself (swipe, drag or scroll sideways, js/skills.js).
+             The gears at the ends turn as far as the belt moves. Three copies, so it can go round:
+             only the middle one is reachable with Tab. Without JS it is a row that scrolls sideways. -->
         <div class="kg-belt-wrap" id="stack-way">
-            <h3 class="font-hand text-hand-xl font-bold text-ink mb-2"><?= e(__('How I work')) ?></h3>
+            <h3 class="font-hand text-hand-xl font-bold text-ink mb-2"><?= e(__('My tools')) ?></h3>
             <div class="kg-belt" data-belt>
-                <button type="button" class="kg-pulley" aria-pressed="false" aria-label="<?= e(__('Turn the belt')) ?>" data-on="<?= e(__('Stop the belt')) ?>"><svg aria-hidden="true"></svg></button>
-                <div class="kg-belt-track">
+                <span class="kg-pulley" aria-hidden="true"><svg></svg></span>
+                <div class="kg-belt-track" role="group" aria-label="<?= e(__('My tools')) ?>">
                     <div class="kg-belt-items">
-                        <?php for ($k = 0; $k < 3; $k++): /* three copies, so the belt can go round */ foreach (skill_way() as $t): [$l, $tt] = skill_pair($t); $url = tool_url($tt); ?>
-                            <?php if ($url): ?><a href="<?= e($url) ?>&amp;from=cv" class="kg-belt-box" data-drawer="<?= e(tool_slug($tt)) ?>"<?= $k ? ' tabindex="-1" aria-hidden="true"' : '' ?>><?= e($l) ?></a>
-                            <?php else: ?><span class="kg-belt-box is-school"<?= $k ? ' aria-hidden="true"' : '' ?>><?= e($l) ?></span><?php endif; ?>
+                        <?php for ($k = 0; $k < 3; $k++): foreach (skill_way() as $t): [$l, $tt] = skill_pair($t); $url = tool_url($tt); $hide = $k !== 1 ? ' tabindex="-1" aria-hidden="true"' : ''; ?>
+                            <?php if ($url): ?><a href="<?= e($url) ?>&amp;from=cv" class="kg-belt-box" data-drawer="<?= e(tool_slug($tt)) ?>" draggable="false"<?= $hide ?>><?= e($l) ?></a>
+                            <?php else: ?><span class="kg-belt-box is-school"<?= $k !== 1 ? ' aria-hidden="true"' : '' ?>><?= e($l) ?></span><?php endif; ?>
                         <?php endforeach; endfor; ?>
                     </div>
                 </div>
-                <button type="button" class="kg-pulley" aria-pressed="false" aria-label="<?= e(__('Turn the belt')) ?>" data-on="<?= e(__('Stop the belt')) ?>"><svg aria-hidden="true"></svg></button>
+                <span class="kg-pulley" aria-hidden="true"><svg></svg></span>
             </div>
+            <p class="kg-swipe-hint" data-belt-hint aria-hidden="true"><span>←</span> <?= e(__('Drag the belt')) ?> <span>→</span></p>
         </div>
 
-        <!-- Basics at school: tabs like on the home page, one panel below. The gear in the panel
-             turns when you switch (js/skills.js). Without JS every panel simply shows, one under the other. -->
-        <div class="kg-school" data-school>
-            <h3 class="font-hand text-hand-xl font-bold text-ink mb-2"><?= e(__('Basics at school')) ?></h3>
-            <div class="kg-school-tabs" role="tablist" aria-label="<?= e(__('Basics at school')) ?>">
-                <?php $i = 0; foreach (skill_school_known() as $name => $known): $i++; ?>
-                    <button type="button" role="tab" id="school-tab-<?= $i ?>" aria-controls="school-<?= $i ?>" aria-selected="<?= $i === 1 ? 'true' : 'false' ?>" tabindex="<?= $i === 1 ? '0' : '-1' ?>"><?= e($name) ?></button>
-                <?php endforeach; ?>
-            </div>
-            <div class="kg-school-panel">
-                <svg aria-hidden="true"></svg>
-                <?php $i = 0; foreach (skill_school_known() as $name => $known): $i++; ?>
-                    <div role="tabpanel" id="school-<?= $i ?>" aria-labelledby="school-tab-<?= $i ?>" tabindex="0">
-                        <p class="kg-school-name"><?= e($name) ?></p>
-                        <ul><?php foreach ($known as $k) echo '<li>' . e($k) . '</li>'; ?></ul>
-                    </div>
-                <?php endforeach; ?>
-            </div>
-        </div>
     </section>
 
     <!-- a tool opens here, over the page: close it and you are right back where you were -->

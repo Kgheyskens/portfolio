@@ -25,7 +25,8 @@ $cv_jobs = [
 
 $cv_education = [
     ['title' => __('Internship at Thermal Focus'), 'school' => 'Oud-Turnhout', 'years' => __('Mar – May 2027'), 'details' => []],
-    ['title' => __('Bachelor Applied Computer Science'), 'school' => 'Thomas More, Geel', 'years' => '2024 – ' . __('now'), 'details' => [
+    // 'learned': a fold-out with what I learned here that is not in a project (see skill_school_known())
+    ['title' => __('Bachelor Applied Computer Science'), 'school' => 'Thomas More, Geel', 'years' => '2024 – ' . __('now'), 'learned' => true, 'details' => [
         __('Web development with PHP, Laravel, JavaScript and React'),
         __('Object-oriented programming in C#/.NET and Java'),
         __('Databases, APIs, security and operating systems'),

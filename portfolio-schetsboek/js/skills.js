@@ -2,13 +2,14 @@
 // Skills on the CV, as one machine (needs js/gears.js for the gear geometry).
 //  - [data-skillgears]  a train of real gears, one per thing I can build (bigger = more projects).
 //    Tap a gear: the whole train turns and its sheet shows. /cv#stack-plc opens that one.
-//  - [data-belt]        "How I work": a conveyor belt driven by the same train. It moves when
-//    you scroll, when you pick a gear, and keeps running after you tap a pulley (tap again to stop).
-//  - [data-school]      "Basics at school": tabs with one panel, its gear turns when you switch.
+//    Until you tapped one, a handwritten "tap a gear" with an arrow points at a gear and bobs now and then.
+//  - [data-belt]        "My tools": a conveyor belt you move yourself, at your own pace: swipe it,
+//    drag it with the mouse or scroll it sideways. It goes round, and the gears at its ends turn
+//    as far as it moves. A hint ("drag the belt") nudges it once and goes when you used it.
 //  - [data-drawer]      a tool opens a side panel with its projects (from the right on a laptop,
 //    from below on a phone). Close it (✕, Esc, or beside it) and you are where you were.
 //    Without JS these are plain links to /projects?tool=...
-// One angle drives everything: scroll position + the extra turns from taps.
+// The gear train turns with the page scroll plus the extra turns from taps.
 // ─────────────────────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
     const G = window.kgGear;
@@ -80,34 +81,57 @@ document.addEventListener('DOMContentLoaded', () => {
         train = gears;
         choose(chosen, false);
         turn();
+        placeHint(W, H);
     }
 
-    // ── everything turns from one angle ──
-    const belt = document.querySelector('[data-belt]');
-    const items = belt?.querySelector('.kg-belt-items');
-    const pm = 2.6, pn = 14, pr = pm * pn / 2;
-    let period = 0; // the length of one copy of the belt, measured on first use and after a resize
-    const pulleys = belt ? [...belt.querySelectorAll('.kg-pulley svg')].map((sv) => {
-        const t = pr + pm * 1.2;
-        sv.setAttribute('viewBox', `${-t} ${-t} ${t * 2} ${t * 2}`);
-        sv.append(drawGear({ n: pn, r: pr, x: 0, y: 0 }, pm, 'kg-sg-pulley'));
-        return sv;
-    }) : [];
+    // ── the hint: a note above the train and a hand-drawn arrow that ends just outside a gear's teeth ──
+    const hint = box.querySelector('.kg-gear-hint');
+    let hinted = !hint;
+    function placeHint(W, H) {
+        if (hinted) return;
+        svg.parentElement.classList.add('has-hint');
+        // (an <svg> has no offsetTop, so measure the room above it)
+        const pad = svg.getBoundingClientRect().top - svg.parentElement.getBoundingClientRect().top, note = hint.querySelector('span'), arrow = hint.querySelector('svg');
+        hint.hidden = false;
+        // point at the third gear (a big one near the top), or else the first one that is not chosen
+        const target = train[2] && chosen !== 2 ? train[2] : train.find((g, i) => i !== chosen);
+        const w = note.offsetWidth, h = note.offsetHeight, out = target.r + G.ADD * m;
+        let nx = target.x + out * 0.55 + 64, ny = target.y - out - h - 28;
+        const right = nx + w <= W;
+        if (!right) nx = target.x - out * 0.55 - 64 - w;
+        nx = Math.max(0, Math.min(W - w, nx));
+        ny = Math.max(-pad + 2, ny);
+        note.style.left = `${nx}px`;
+        note.style.top = `${ny + pad}px`;
+        // the line starts under the note, on the side of the gear, and curves down to the gear
+        const sx = right ? nx + w * 0.3 : nx + w * 0.7, sy = ny + h + 6;
+        const dx = sx - target.x, dy = sy - target.y, len = Math.hypot(dx, dy);
+        const ex = target.x + dx / len * (out + 7), ey = target.y + dy / len * (out + 7);
+        const bow = (right ? -1 : 1) * 0.38, cx = (sx + ex) / 2 - (ey - sy) * bow, cy = (sy + ey) / 2 + (ex - sx) * bow;
+        // the arrow head follows the direction the line arrives in
+        const tx = ex - cx, ty = ey - cy, tl = Math.hypot(tx, ty), ux = tx / tl, uy = ty / tl, L = 15, a = 0.5;
+        const hx = (s) => ex - L * (ux * Math.cos(a) - s * uy * Math.sin(a)), hy = (s) => ey - L * (uy * Math.cos(a) + s * ux * Math.sin(a));
+        arrow.setAttribute('viewBox', `0 ${-pad} ${W} ${H + pad}`);
+        arrow.style.height = `${H + pad}px`;
+        arrow.querySelector('.kg-gear-hint-line').setAttribute('d', `M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`);
+        arrow.querySelector('.kg-gear-hint-head').setAttribute('d', `M ${hx(1).toFixed(1)} ${hy(1).toFixed(1)} L ${ex.toFixed(1)} ${ey.toFixed(1)} L ${hx(-1).toFixed(1)} ${hy(-1).toFixed(1)}`);
+        // it bobs along the line, towards the gear
+        hint.style.setProperty('--hint-x', `${(ux * 7).toFixed(1)}px`);
+        hint.style.setProperty('--hint-y', `${(uy * 7).toFixed(1)}px`);
+    }
+    function dropHint() {
+        if (hinted) return;
+        hinted = true;
+        hint.classList.add('is-gone');
+        setTimeout(() => { hint.hidden = true; }, 400);
+    }
+
+    // ── the gear train turns with the scroll ──
     function turn() {
         const a = (reduced ? 0 : scrollY * 0.003) + extra;
         if (train.length) {
             const ang = G.angles(train, a);
             train.forEach((g, i) => g.rot.setAttribute('transform', `rotate(${(ang[i] * 180 / Math.PI).toFixed(2)})`));
-        }
-        if (items && pulleys.length) {
-            // the belt moves as far as the rim of its pulley turns: angle × radius (in screen pixels)
-            const rimPx = pulleys[0].clientWidth / 2 * (pr / (pr + pm * 1.2));
-            // one round = from a box to the same box in the next copy (measured, so it never jumps)
-            if (!period) { const k = items.children; period = k[k.length / 3].offsetLeft - k[0].offsetLeft; }
-            const set = period;
-            const px = ((a * rimPx) % set + set) % set;
-            items.style.transform = `translateX(${(-set - px).toFixed(1)}px)`;
-            pulleys.forEach((sv) => sv.lastChild.firstChild.setAttribute('transform', `rotate(${(a * 180 / Math.PI).toFixed(2)})`));
         }
     }
     // an extra turn, eased (instant with reduced motion)
@@ -127,57 +151,85 @@ document.addEventListener('DOMContentLoaded', () => {
         svg.querySelectorAll('.kg-sg-pick').forEach((g, k) => { g.classList.toggle('is-on', k === i); g.setAttribute('aria-pressed', String(k === i)); });
         sheets.forEach((s, k) => (s.hidden = k !== i));
         // the chosen gear makes a quarter turn, the rest of the train follows
-        if (animate) push((Math.PI / 2) * (train[i].n / train[0].n));
+        if (animate) { push((Math.PI / 2) * (train[i].n / train[0].n)); dropHint(); }
     }
-    // a pulley is the motor switch: tap once and the belt (and the whole train) keeps running, tap again to stop
-    const pulleyBtns = belt ? [...belt.querySelectorAll('.kg-pulley')] : [];
-    const offLabel = pulleyBtns[0]?.getAttribute('aria-label');
-    let running = false, last = 0;
-    const run = (t) => {
-        if (!running) return;
-        if (last) extra += Math.min(t - last, 50) / 1000 * 2.4; // about one turn every 2.5 seconds
-        last = t;
-        turn();
-        requestAnimationFrame(run);
-    };
-    pulleyBtns.forEach((b) => b.addEventListener('click', () => {
-        running = !running;
-        last = 0;
-        belt.classList.toggle('is-running', running);
-        pulleyBtns.forEach((p) => { p.setAttribute('aria-pressed', String(running)); p.setAttribute('aria-label', running ? p.dataset.on : offLabel); });
-        if (running) requestAnimationFrame(run);
-    }));
-
-    // ── school basics: tabs, the gear in the panel turns when you switch ──
-    const school = document.querySelector('[data-school]');
-    if (school) {
-        school.classList.add('is-js');
-        const tabs = [...school.querySelectorAll('[role="tab"]')], panels = [...school.querySelectorAll('[role="tabpanel"]')];
-        const sg = drawGear({ n: 16, r: 2.6 * 8, x: 0, y: 0 }, 2.6, 'kg-sg-school'), sv = school.querySelector('.kg-school-panel svg'), t = 2.6 * 8 + 2.6 * 1.2;
-        sv.setAttribute('viewBox', `${-t} ${-t} ${t * 2} ${t * 2}`);
-        sv.append(sg);
-        let ang = 0;
-        const show = (i, focus) => {
-            tabs.forEach((b, k) => { b.setAttribute('aria-selected', String(k === i)); b.tabIndex = k === i ? 0 : -1; });
-            panels.forEach((p, k) => (p.hidden = k !== i));
-            if (focus) tabs[i].focus();
-            const from = ang; ang += 120;
-            if (reduced) return sg.rot.setAttribute('transform', `rotate(${ang})`);
-            const t0 = performance.now();
-            const step = (now) => { const k = Math.min(1, (now - t0) / 700), e = 1 - Math.pow(1 - k, 3); sg.rot.setAttribute('transform', `rotate(${(from + (ang - from) * e).toFixed(1)})`); if (k < 1) requestAnimationFrame(step); };
-            requestAnimationFrame(step);
-        };
-        tabs.forEach((b, i) => {
-            b.addEventListener('click', () => show(i));
-            // arrow keys move between the tabs, like any tab list
-            b.addEventListener('keydown', (e) => {
-                const d = { ArrowRight: 1, ArrowLeft: -1, Home: -i, End: tabs.length - 1 - i }[e.key];
-                if (d === undefined) return;
-                e.preventDefault();
-                show((i + d + tabs.length) % tabs.length, true);
-            });
+    // ── My tools: a belt you move yourself ──
+    // The track is a normal sideways-scrolling row (so swipe, touchpad, Tab and screen readers just
+    // work). Three copies of the tools: after a move we jump back into the middle copy, which looks
+    // the same, so the belt never ends. The pulleys turn as far as the belt moved: distance / radius.
+    const belt = document.querySelector('[data-belt]');
+    if (belt) {
+        const track = belt.querySelector('.kg-belt-track'), items = track.querySelector('.kg-belt-items');
+        const hint = document.querySelector('[data-belt-hint]');
+        const pm = 2.6, pn = 14, pr = pm * pn / 2;
+        const pulleys = [...belt.querySelectorAll('.kg-pulley svg')].map((sv) => {
+            const t = pr + pm * 1.2;
+            sv.setAttribute('viewBox', `${-t} ${-t} ${t * 2} ${t * 2}`);
+            sv.append(drawGear({ n: pn, r: pr, x: 0, y: 0 }, pm, 'kg-sg-pulley'));
+            return sv.lastChild.firstChild;
         });
-        show(0);
+        belt.classList.add('is-js');
+        let period = 0;
+        const measure = () => { const k = items.children; period = k[k.length / 3].offsetLeft - k[0].offsetLeft; track.scrollLeft = period; };
+        const spin = () => {
+            const rimPx = belt.querySelector('.kg-pulley').clientWidth / 2 * (pr / (pr + pm * 1.2));
+            pulleys.forEach((g) => g.setAttribute('transform', `rotate(${(track.scrollLeft / rimPx * 180 / Math.PI).toFixed(1)})`));
+        };
+        // back into the middle copy once the belt stands still (not while a finger is still moving it)
+        let settle = 0, used = false;
+        track.addEventListener('scroll', () => {
+            spin();
+            if (!used && Math.abs(track.scrollLeft - period) > 30 && !nudging) { used = true; hint?.classList.add('is-used'); }
+            clearTimeout(settle);
+            settle = setTimeout(() => {
+                if (dragging) return;
+                if (track.scrollLeft < period * 0.5) track.scrollLeft += period;
+                else if (track.scrollLeft > period * 1.5) track.scrollLeft -= period;
+            }, 140);
+        }, { passive: true });
+
+        // the mouse: drag it. Only after 6 px it counts as a drag, so a click still opens a tool.
+        let dragging = false, startX = 0, startL = 0, moved = false;
+        track.addEventListener('pointerdown', (e) => {
+            if (e.pointerType !== 'mouse' || e.button !== 0) return;
+            startX = e.clientX; startL = track.scrollLeft; moved = false; dragging = true;
+        });
+        track.addEventListener('pointermove', (e) => {
+            if (!dragging) return;
+            const dx = e.clientX - startX;
+            if (!moved && Math.abs(dx) > 6) { moved = true; track.setPointerCapture(e.pointerId); track.classList.add('is-dragging'); }
+            if (moved) track.scrollLeft = startL - dx;
+        });
+        const stop = () => { if (!dragging) return; dragging = false; track.classList.remove('is-dragging'); track.dispatchEvent(new Event('scroll')); };
+        track.addEventListener('pointerup', stop);
+        track.addEventListener('pointercancel', stop);
+        // after a drag, the click that follows is not a click on a tool
+        track.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+        // a mouse wheel scrolls the page, unless you scroll sideways (touchpad, shift + wheel)
+        // Tab: the focused tool comes into view by itself (the browser scrolls the row)
+
+        // the hint: once, when the belt comes into view, it moves a little and back
+        let nudging = false;
+        if (hint && !reduced && 'IntersectionObserver' in window) {
+            const io = new IntersectionObserver(([en]) => {
+                if (!en.isIntersecting || used) return;
+                io.disconnect();
+                nudging = true;
+                const from = track.scrollLeft, t0 = performance.now();
+                const step = (t) => {
+                    const k = Math.min(1, (t - t0) / 1400);
+                    track.scrollLeft = from + Math.sin(k * Math.PI) * 70;
+                    if (k < 1) requestAnimationFrame(step); else nudging = false;
+                };
+                setTimeout(() => requestAnimationFrame(step), 500);
+            }, { threshold: 0.8 });
+            io.observe(track);
+        }
+        measure(); spin();
+        // only when the width changes: on a phone the address bar changes the height while you scroll
+        let bw = innerWidth;
+        addEventListener('resize', () => { if (innerWidth !== bw) { bw = innerWidth; measure(); spin(); } });
+        document.fonts?.ready.then(() => { measure(); spin(); });
     }
 
     // ── the side panel with a tool's projects ──
@@ -225,7 +277,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let queued = false;
     addEventListener('scroll', () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; turn(); }); }, { passive: true });
     let w = innerWidth;
-    addEventListener('resize', () => { period = 0; if (innerWidth !== w) { w = innerWidth; build(); } });
+    addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; build(); } });
     build();
-    document.fonts?.ready.then(() => { period = 0; build(); });
+    document.fonts?.ready.then(build);
 });
